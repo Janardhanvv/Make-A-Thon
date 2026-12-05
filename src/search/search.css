@@ -6,3 +6,4 @@
 .search-form + .search-personal input { flex: none; }
 .search-more { display: block; padding: 6px 0; color: var(--accent); font-weight: 600; text-decoration: none; }
 .search-simple { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.search-fix { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
