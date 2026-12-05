@@ -1,34 +1,54 @@
-# Waypoint (Make-A-Thon prototype)
+# Waypoint
 
-Patients choose how each kind of news reaches them: right away, when they're ready, with their person, or from their doctor. Grouped by the patient's own priorities, never by "good" or "bad" results. Mock data only. Not medical advice.
+A patient can read a routine update immediately, leave a sensitive report covered for a conversation, and see who has taken responsibility for the next call. The practice chart uses fictional records. The optional Epic connection uses a sandbox test patient.
 
 ## Run locally
+
+Use Node 20 or later. From this repository run:
+
+```sh
+npm ci
+npm run dev -- --host localhost --port 5173 --strictPort
 ```
-npm install
-npm run dev
-```
 
-## Put it online (GitHub Pages)
-1. Push to `main`.
-2. On GitHub: Settings > Pages > Source: **GitHub Actions**.
-3. The Actions tab builds and deploys automatically on every push. The link appears in Settings > Pages.
-4. On a phone, open the link and use "Add to Home Screen" so it opens like an app.
+Open [the local app](http://localhost:5173/). A fresh checkout works without an Epic account. Run `npm test` for the regression tests and `npm run build` for a production build. For a local preview of the built files, use `npm run preview`.
 
-## Where to edit
-| What | File |
-|---|---|
-| All text, results, calls, care coordinator | `src/data.json` |
-| Default choices per group | `settings` in `src/data.json` |
-| Inbox and the shield cards | `src/components/Inbox.jsx` |
-| Result page and plain-language option | `src/components/ItemDetail.jsx` |
-| Care coordinator and expected calls | `src/components/CareTeam.jsx` |
-| "My choices" settings | `src/components/Settings.jsx` |
-| Colors | top of `src/styles.css` |
+## Try the patient workflow
 
-## Demo flow (about 90 seconds)
-1. Inbox: results are not flat. Collarbone X-ray opens right away; kidney pathology waits for the doctor's call; spine MRI is set to open with Anne.
-2. Tap "Let Anne know", then "We're together, open it". Report plus optional plain-language explanation.
-3. Thyroid ultrasound is coming up: choose now how that result should reach you.
-4. Missed call card shows who called and why, so it's safe to ignore or answer.
-5. Care team: one coordinator, and the calls to expect.
-6. My choices: change how each part of care reaches you.
+1. In **Inbox**, compare the routine X-ray with the covered spine MRI. On the MRI, select **Request a practice callback**. The patient can still open the report at any time.
+2. In **Care team**, select **Try coordinator view**. Choose a caller and a time window and acknowledge the request. Switch back to see the assignment as the patient. The coordinator can subsequently mark the demo call completed.
+3. On the upcoming thyroid ultrasound, select a different preference and choose **Simulate result arrival**. The earlier thyroid report keeps its own preference.
+4. Open a practice report and save a visit question. Add what you heard after the conversation, then find the notes again in **Care team**. Display choices, private plans, practice callbacks and visit notes survive reload in the same browser. Anyone using that browser profile can see them. Use fictional entries. **Settings → Reset demo** restores the demonstration.
+5. Open **Settings → Open Epic sandbox → Try local example**. Show the available reports, mark one for discussion while its label is hidden, then reveal another. The example identifies itself throughout. Leaving this screen clears its questions.
+
+## Set up Epic for the first time
+
+Register a sandbox-only app in the team's Epic developer account. The callback is the **root of this app**, including the trailing slash. Epic redirects back into this screen after a test patient signs in. [Create an app](https://fhir.epic.com/Developer/Create) · [Epic patient-facing guide](https://fhir.epic.com/Documentation?docId=patientfacingfhirapps)
+
+| Registration field | Value for this branch |
+| --- | --- |
+| Application name | Waypoint Make-a-Thon Sandbox |
+| Description | Patient-facing prototype for viewing a test patient's report list and preparing questions for a visit. |
+| Primary user | Patients (MyChart) |
+| App type and authentication | Standalone, browser-based public client using OAuth 2.0 authorization code with S256 PKCE |
+| FHIR version / SMART scope version | R4 / SMART v2 |
+| Incoming API | DiagnosticReport.Search (Results) (R4) |
+| Scopes the app sends | `launch/patient patient/DiagnosticReport.s` |
+| Local non-production redirect URI | `http://localhost:5173/` |
+| Credentials | Non-production public client ID. Leave client secret, private keys and persistent access off for this flow. |
+
+1. Save the registration. Copy `.env.example` to `.env.local`, set `VITE_EPIC_CLIENT_ID` to the **non-production client ID**, then restart the dev server. Vite exposes variables prefixed with `VITE_` to the browser. The optional `VITE_EPIC_REDIRECT_URI` defaults to the current origin and path.
+2. Open the app at the *exact* registered address. Go to **Settings → Open Epic sandbox → Connect Epic sandbox**. Sign in on Epic's page with an Epic **sandbox MyChart test patient**. The developer portal account is for app registration. Epic notes that new registration settings may take about 30 minutes to sync. [Epic OAuth tutorial](https://fhir.epic.com/Documentation?docId=oauth2tutorial)
+3. After returning, select **Show available reports**. Check a covered report, reveal one label, and disconnect. An empty response is a valid outcome. The screen identifies a partial list and offers a retry if a later page cannot be loaded. [DiagnosticReport search specification](https://fhir.epic.com/Specifications?api=989)
+
+The connection makes a patient-scoped, read-only report search in Epic's R4 sandbox. It displays the test name, category, date and source document status on request. Interpretive text, attachments and clinical recommendations are excluded. Sign-in state and the single-use PKCE verifier are held in session storage during the redirect. Tokens, report metadata and visit questions for the sandbox screen are kept in memory. Closing that screen clears the session locally.
+
+## GitHub Pages
+
+The team's workflow builds and deploys pushes to `main` when GitHub Pages uses GitHub Actions. The Pages build runs tests first. To enable Epic on the team's Pages site later, register the exact non-production redirect `https://yvve77.github.io/Waypoin-/` in Epic and set the Actions repository variable `VITE_EPIC_CLIENT_ID` before building. Leaving `VITE_EPIC_REDIRECT_URI` unset lets the app use its own URL. The local example works with both variables empty.
+
+Health topic search uses the team's hosted relay on its GitHub Pages site and Vite's relay in local development and preview. Both show MedlinePlus results inside Waypoint. If the service is unavailable, the patient can open the same search on MedlinePlus. Only the search field supplies the query. [Search implementation notes](src/search/INTEGRATION.md)
+
+## What still needs a clinic
+
+Both sides of the practice callback queue run in the same browser. The roles, times and call completion are simulated. A clinical pilot would need a receiving care team, staff sign-in, a shared queue, delivery receipts and an agreed process for overdue callbacks. The Epic connector supplies report metadata. It has no access to provider messaging, result-release settings or caregiver accounts. The display preference applies inside Waypoint. The remaining integration check is a round trip through the team's own Epic registration with a sandbox patient.
