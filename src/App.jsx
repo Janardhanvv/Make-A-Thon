@@ -4,11 +4,13 @@ import Inbox from './components/Inbox.jsx'
 import ItemDetail from './components/ItemDetail.jsx'
 import CareTeam from './components/CareTeam.jsx'
 import Settings from './components/Settings.jsx'
+import Search from './search/Search.jsx'
 
 const TABS = [
   { id: 'inbox', label: 'Inbox' },
   { id: 'team', label: 'Care team' },
   { id: 'settings', label: 'My choices' },
+  { id: 'search', label: 'Search' },
 ]
 
 export default function App() {
@@ -45,6 +47,7 @@ export default function App() {
                 onOpen={open} setStatus={setStatus} onChoose={chooseFor} />
             )}
             {tab === 'team' && <CareTeam data={data} />}
+            {tab === 'search' && <Search />}
             {tab === 'settings' && <Settings data={data} settings={settings} setSettings={setSettings} />}
           </main>
         )}
