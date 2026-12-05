@@ -19,7 +19,7 @@ Open [the local app](http://localhost:5173/). A fresh checkout works without an 
 2. In **Care team**, select **Try coordinator view**. Choose a caller and a time window and acknowledge the request. Switch back to see the assignment as the patient. The coordinator can subsequently mark the demo call completed.
 3. On the upcoming thyroid ultrasound, select a different preference and choose **Simulate result arrival**. The earlier thyroid report keeps its own preference.
 4. Open a practice report and save a visit question. Add what you heard after the conversation, then find the notes again in **Care team**. Display choices, private plans, practice callbacks and visit notes survive reload in the same browser. Anyone using that browser profile can see them. Use fictional entries. **Settings → Reset demo** restores the demonstration.
-5. Open **Settings → Open Epic sandbox → Try local example**. Show the available reports, mark one for discussion while its label is hidden, then reveal another. The example identifies itself throughout. Leaving this screen clears its questions.
+5. Open **Settings → Open Epic sandbox → Connect Epic sandbox** and sign in as Camila Lopez using the test username and Epic documentation link on the screen. After Epic returns you to Waypoin+, select **Show available reports**.
 
 ## Set up Epic for the first time
 
@@ -45,7 +45,7 @@ The connection makes a patient-scoped, read-only report search in Epic's R4 sand
 
 ## GitHub Pages
 
-The team's workflow builds and deploys pushes to `main` when GitHub Pages uses GitHub Actions. The Pages build runs tests first. To enable Epic on the team's Pages site later, register the exact non-production redirect `https://yvve77.github.io/Waypoin-/` in Epic and set the Actions repository variable `VITE_EPIC_CLIENT_ID` before building. Leaving `VITE_EPIC_REDIRECT_URI` unset lets the app use its own URL. The local example works with both variables empty.
+The team's workflow builds and deploys pushes to `main` when GitHub Pages uses GitHub Actions. The Pages build runs tests first. To enable Epic on the team's Pages site later, register the exact non-production redirect `https://yvve77.github.io/Waypoin-/` in Epic and set the Actions repository variable `VITE_EPIC_CLIENT_ID` before building. Leaving `VITE_EPIC_REDIRECT_URI` unset lets the app use its own URL.
 
 Health topic search uses the team's hosted relay on its GitHub Pages site and Vite's relay in local development and preview. Both show MedlinePlus results inside Waypoint. If the service is unavailable, the patient can open the same search on MedlinePlus. Only the search field supplies the query. [Search implementation notes](src/search/INTEGRATION.md)
 

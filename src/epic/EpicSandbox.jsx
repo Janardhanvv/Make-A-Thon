@@ -2,11 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { beginSignIn, configFor, finishSignIn, forgetSignIn, isEpicCallback, loadReports } from './sandbox.js'
 import './epic.css'
 
-const SAMPLE = [
-  { id: 'example-01', title: 'Kidney ultrasound', category: 'Diagnostic imaging', date: '2026-11-19', status: 'final' },
-  { id: 'example-02', title: 'Basic metabolic panel', category: 'Laboratory', date: '2026-11-21', status: 'preliminary' },
-]
-
 function readableDate(value) {
   if (!value) return 'Date unavailable'
   // Preserve the source calendar day, even when the browser has a different timezone.
@@ -52,8 +47,10 @@ function scrubCallback() {
   window.history.replaceState(window.history.state, '', page)
 }
 
+const clientId = import.meta.env.VITE_EPIC_CLIENT_ID?.trim()
+
 function getConfig() {
-  return configFor(import.meta.env.VITE_EPIC_CLIENT_ID, import.meta.env.VITE_EPIC_REDIRECT_URI, window.location.href)
+  return configFor(clientId, import.meta.env.VITE_EPIC_REDIRECT_URI, window.location.href)
 }
 
 export default function EpicSandbox({ onClose }) {
@@ -65,7 +62,6 @@ export default function EpicSandbox({ onClose }) {
   const exchange = useRef(null)
   const activeSearch = useRef(null)
   const mounted = useRef(true)
-  const example = phase === 'sample'
 
   useEffect(() => {
     mounted.current = true
@@ -101,7 +97,6 @@ export default function EpicSandbox({ onClose }) {
 
   async function showList() {
     setError('')
-    if (example) { setResult({ reports: SAMPLE, partial: false }); return }
     const controller = new AbortController()
     activeSearch.current = controller
     setBusy(true)
@@ -126,26 +121,24 @@ export default function EpicSandbox({ onClose }) {
     try { forgetSignIn(window.sessionStorage) } catch { /* Browser storage can be unavailable. */ }
   }
 
-  const source = example ? 'Local example' : 'Epic sandbox'
   return <div className="epic-screen">
     {onClose && <button type="button" className="back" onClick={() => { reset(); onClose() }}>‹ Back to Settings</button>}
     <h1 className="page-title">Epic test reports</h1>
     {phase === 'returning' && <p role="status">Finishing test-account sign-in…</p>}
     {phase === 'start' && <section className="card">
-      <strong>Connect a test account</strong>
-      <p>Use an Epic sandbox MyChart account to view its report list. You choose when to see each label.</p>
+      <strong>Connect Camila’s test chart</strong>
+      <p>On Epic’s MyChart sign-in page, use the sandbox test account for Camila Lopez.</p>
+      <p>Test username <code>fhircamila</code><br /><a href="https://fhir.epic.com/Documentation?docId=patientfacingfhirapps" target="_blank" rel="noreferrer">Get the test password from Epic</a></p>
       <div className="actions">
-        {import.meta.env.VITE_EPIC_CLIENT_ID?.trim() ?
+        {clientId ?
           <button type="button" className="primary" disabled={busy} onClick={connect}>Connect Epic sandbox</button> :
           <p className="muted">Epic sign-in is available once the team adds its sandbox client ID.</p>}
-        <button type="button" className="ghost" disabled={busy}
-          onClick={() => { setError(''); setPhase('sample') }}>Try local example</button>
       </div>
     </section>}
-    {(phase === 'connected' || example) && <>
+    {phase === 'connected' && <>
       <section className="card soft">
-        <strong>{example ? 'Local example · fictional reports' : 'Connected to Epic sandbox'}</strong>
-        <p>{example ? 'These two example reports are built into Waypoint.' : 'Waypoint can read the reports available to this test account.'}</p>
+        <strong>Connected to Epic sandbox</strong>
+        <p>Waypoin+ can read the reports available to this test account.</p>
         <p className="muted">Report labels start hidden. Your visit questions stay on this screen until you leave or disconnect.</p>
       </section>
       {!result && <button type="button" className="primary" disabled={busy} onClick={showList}>
@@ -156,13 +149,13 @@ export default function EpicSandbox({ onClose }) {
         {result.partial && <p className="epic-feedback" role="status">This list may be incomplete. Epic returned only part of the search.</p>}
         {result.reports.length === 0 && <p>{result.partial ? 'No reports could be displayed from these pages.' : 'No reports were returned for this account.'}</p>}
         {result.reports.length > 0 && <p className="muted">Report status describes the document’s stage, such as preliminary or final. It does not tell you what was found or whether a clinician has reviewed it.</p>}
-        {result.reports.map((report, index) => <ReportCard key={report.id} report={report} index={index} source={source} />)}
+        {result.reports.map((report, index) => <ReportCard key={report.id} report={report} index={index} source="Epic sandbox" />)}
         {result.partial && <button type="button" className="ghost" disabled={busy} onClick={showList}>{busy ? 'Refreshing…' : 'Retry report search'}</button>}
         <button type="button" className="link" onClick={() => {
           activeSearch.current?.abort(); setBusy(false); setResult(null); setError('')
         }}>Close list and clear visit questions</button>
       </>}
-      <div><button type="button" className="ghost" onClick={reset}>{example ? 'Exit local example' : 'Disconnect'}</button></div>
+      <div><button type="button" className="ghost" onClick={reset}>Disconnect</button></div>
     </>}
     {error && <p className="epic-feedback" role="alert">{error}</p>}
   </div>
