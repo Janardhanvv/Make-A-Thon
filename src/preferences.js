@@ -1,5 +1,15 @@
-// Keep the format and key used by existing installations of the browser demo.
-export const PREFS_KEY = 'waypoint-prefs'
+export const PREFS_KEY = 'waypoint-prefs-v2'
+const LEGACY_PREFS_KEY = 'waypoint-prefs'
+
+export function readPreferences(storage) {
+  for (const key of [PREFS_KEY, LEGACY_PREFS_KEY]) {
+    try {
+      const saved = JSON.parse(storage.getItem(key))
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return preferences(saved)
+    } catch { /* Try the previous format or use defaults when storage is unavailable. */ }
+  }
+  return preferences()
+}
 export const PAGES = {
   inbox: { label: 'Inbox', icon: 'inbox' },
   team: { label: 'Care team', icon: 'team' },
@@ -22,7 +32,7 @@ export function preferences(saved) {
   }
   return {
     pages,
-    theme: ['calm', 'warm', 'night'].includes(saved?.theme) ? saved.theme : 'calm',
+    theme: saved?.theme === 'night' ? 'night' : ['sage', 'warm'].includes(saved?.theme) ? 'sage' : 'blue',
     textSize: saved?.textSize === 'large' ? 'large' : 'normal',
     density: saved?.density === 'compact' ? 'compact' : 'cozy',
   }
