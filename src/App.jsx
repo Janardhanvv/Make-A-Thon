@@ -6,6 +6,7 @@ import CareTeam from './components/CareTeam.jsx'
 import Settings from './components/Settings.jsx'
 import Search from './search/Search.jsx'
 import Icon from './components/Icon.jsx'
+import Onboarding from './components/Onboarding.jsx'
 import EpicSandbox from './epic/EpicSandbox.jsx'
 import { isEpicCallback } from './epic/sandbox.js'
 import { DEMO_KEY, changeDemo, createDemoState, practiceItem, readDemo } from './demoState.js'
@@ -37,6 +38,19 @@ export default function App() {
   const current = useRef(practice.state)
   const { state, warning } = practice
   const screen = useRef(null)
+  const [onboarded, setOnboarded] = useState(() => {
+    try { return window.localStorage.getItem('waypoint-onboarded') === 'yes' } catch { return false }
+  })
+
+  function finishOnboarding(choices) {
+    for (const group of Object.keys(choices)) {
+      if (choices[group].mode !== state.settings[group]?.mode) {
+        update({ type: 'group-choice', group, patch: { mode: choices[group].mode } })
+      }
+    }
+    try { window.localStorage.setItem('waypoint-onboarded', 'yes') } catch { /* stays for this tab */ }
+    setOnboarded(true)
+  }
 
   useEffect(() => {
     try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)) } catch { /* Use the in-memory choices. */ }
@@ -96,6 +110,8 @@ export default function App() {
   function resetDemo() {
     update({ type: 'reset', fresh: createDemoState(data) })
     setPrefs(preferences())
+    try { window.localStorage.removeItem('waypoint-onboarded') } catch { /* ignore */ }
+    setOnboarded(false)
     navigate('inbox')
   }
 
@@ -109,7 +125,7 @@ export default function App() {
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
         <main ref={screen} className="screen">
-          {epicOpen ? <EpicSandbox onClose={() => { setEpicOpen(false); navigate('settings') }} /> : (
+          {!onboarded && !epicOpen ? <Onboarding data={data} settings={state.settings} onFinish={finishOnboarding} /> : epicOpen ? <EpicSandbox onClose={() => { setEpicOpen(false); navigate('settings') }} /> : (
             <>
               {warning && <p role="status" className="muted">{warning}</p>}
               {selected ? (
@@ -128,7 +144,7 @@ export default function App() {
             </>
           )}
         </main>
-        {!detail && !epicOpen && (
+        {onboarded && !detail && !epicOpen && (
           <nav className="tabbar" aria-label="Main">
             {visible.map(({id}) => (
               <button key={id} className={activeTab === id ? 'on' : ''} aria-current={activeTab === id ? 'page' : undefined}

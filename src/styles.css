@@ -196,3 +196,13 @@ h2 { color: var(--muted); }
 
 .primary, .ghost { border-radius: 999px; }
 .card { border-radius: 16px; }
+
+/* Onboarding */
+.onboarding { display: flex; flex-direction: column; gap: 10px; }
+.ob-dots { display: flex; gap: 6px; margin: 4px 0 6px; }
+.ob-dots span { height: 4px; flex: 1; border-radius: 999px; background: var(--line); }
+.ob-dots span.on { background: var(--accent); }
+.ob-topic { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.ob-nav { display: flex; gap: 8px; margin-top: 8px; }
+.ob-nav .primary { flex: 1; padding: 12px; }
+.onboarding .link { align-self: center; }
