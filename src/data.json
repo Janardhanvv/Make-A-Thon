@@ -1,0 +1,136 @@
+{
+  "_note": "ALL MOCK DATA. Fictional details built around Patient #4's story. Medical students: please check every 'plain' explanation for accuracy.",
+  "patient": {
+    "name": "Ned",
+    "pcp": "Dr. Patel (Primary Care)"
+  },
+  "now": {
+    "headline": "You're waiting on your spine MRI results",
+    "detail": "Your surgery plan does not change until this result comes back. Most results are ready in 2 to 4 days.",
+    "waitingOn": ["spine-mri"],
+    "nextStep": {
+      "title": "Urology follow-up",
+      "date": "Dec 14, 10:30 AM",
+      "location": "Carle Urology, 2nd floor",
+      "bring": ["List of current medications", "Your questions (see Questions tab)"]
+    }
+  },
+  "timeline": [
+    {
+      "id": "accident",
+      "date": "Oct 2",
+      "title": "Bike accident, ER visit",
+      "status": "done",
+      "summary": "Broken right collarbone. Treated with a sling.",
+      "team": "Emergency Dept"
+    },
+    {
+      "id": "ct",
+      "date": "Oct 2",
+      "title": "CT scan of chest and abdomen",
+      "status": "done",
+      "summary": "Checked for injuries. Also found an unexpected spot on the left kidney.",
+      "team": "Radiology",
+      "resultId": "ct-kidney"
+    },
+    {
+      "id": "biopsy",
+      "date": "Oct 20",
+      "title": "Kidney mass confirmed",
+      "status": "done",
+      "summary": "Small kidney cancer, found early (stage 1).",
+      "team": "Urology",
+      "resultId": "kidney-dx"
+    },
+    {
+      "id": "spine-mri",
+      "date": "Nov 3",
+      "title": "Spine MRI",
+      "status": "waiting",
+      "summary": "Checking a few spots seen on the spine. Most spots like these turn out to be harmless.",
+      "team": "Radiology",
+      "resultId": "spine-mri"
+    },
+    {
+      "id": "followup",
+      "date": "Dec 14",
+      "title": "Urology follow-up",
+      "status": "upcoming",
+      "summary": "Discuss MRI results and confirm the surgery plan.",
+      "team": "Urology"
+    },
+    {
+      "id": "surgery",
+      "date": "TBD",
+      "title": "Kidney surgery",
+      "status": "upcoming",
+      "summary": "Planned partial nephrectomy (removing only the tumor, keeping most of the kidney).",
+      "team": "Urology"
+    }
+  ],
+  "results": {
+    "ct-kidney": {
+      "title": "CT Abdomen/Pelvis with contrast",
+      "date": "Oct 2",
+      "status": "final",
+      "original": "IMPRESSION: 1. Acute displaced fracture of the right mid clavicle. 2. Incidental 2.8 cm enhancing solid lesion arising from the interpolar region of the left kidney, suspicious for renal cell carcinoma. Recommend urology referral. 3. No acute intra-abdominal injury.",
+      "plain": [
+        "Your collarbone is broken, which matches the accident.",
+        "The scan also found a small spot (about 1 inch) on your left kidney. It was found by chance, not because of any symptom.",
+        "The spot looks like it could be an early kidney cancer, so you were referred to a kidney specialist (urologist) to find out more.",
+        "No other injuries from the accident were found inside your belly."
+      ],
+      "whatItMeans": "This result started the cancer workup. Finding it this early is good news for treatment options.",
+      "reviewedBy": "Dr. Patel",
+      "reviewedOn": "Oct 4"
+    },
+    "kidney-dx": {
+      "title": "Urology consult note",
+      "date": "Oct 20",
+      "status": "final",
+      "original": "Assessment: cT1a left renal mass, 2.8 cm, consistent with clear cell RCC. No evidence of regional or distant disease on staging CT. Plan: partial nephrectomy. Obtain MRI T/L spine to characterize indeterminate vertebral lesions prior to surgical planning.",
+      "plain": [
+        "The kidney spot is a small, early kidney cancer (stage 1). It has not spread to other organs on the scans so far.",
+        "The plan is surgery to remove only the tumor and keep most of your kidney.",
+        "Before surgery, your doctor wants an MRI of your spine to look more closely at a few spots seen there."
+      ],
+      "whatItMeans": "Early stage means treatment is very likely to work well. The spine MRI is a safety check before surgery.",
+      "reviewedBy": "Dr. Patel",
+      "reviewedOn": "Oct 22"
+    },
+    "spine-mri": {
+      "title": "MRI Thoracic/Lumbar Spine",
+      "date": "Nov 3",
+      "status": "pending",
+      "original": "Result pending.",
+      "plain": [
+        "This result is not ready yet.",
+        "The MRI is checking whether the spots on your spine are harmless (most common) or related to the kidney cancer."
+      ],
+      "whatItMeans": "If the spots are harmless, the surgery plan stays the same. If not, your team will talk with you about changes before anything happens.",
+      "whileYouWait": [
+        "Results usually take 2 to 4 days.",
+        "Your urologist will call you, or you will see it here first with a plain explanation.",
+        "You can add questions for your Dec 14 visit in the Questions tab."
+      ],
+      "reviewedBy": null,
+      "reviewedOn": null
+    }
+  },
+  "questions": [
+    { "id": "q1", "doctor": "Urology", "text": "How long is recovery after a partial nephrectomy?", "done": false },
+    { "id": "q2", "doctor": "Urology", "text": "Can I keep cycling before surgery with my collarbone?", "done": false },
+    { "id": "q3", "doctor": "Orthopedics", "text": "When can I stop wearing the sling?", "done": true }
+  ],
+  "pendingReview": [
+    {
+      "resultId": "spine-mri",
+      "draftPlain": [
+        "Good news: the spots on your spine are hemangiomas, a common and harmless type of growth. They are not related to your kidney cancer.",
+        "No treatment is needed for these spots.",
+        "Your surgery plan stays the same."
+      ],
+      "draftOriginal": "IMPRESSION: Multiple T1/T2 hyperintense vertebral body lesions at T9 and L2 with imaging features of typical hemangiomas. No evidence of osseous metastatic disease."
+    }
+  ]
+}
