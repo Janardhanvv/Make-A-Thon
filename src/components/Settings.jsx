@@ -23,7 +23,7 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
     <div>
       <h1 className="page-title">Settings</h1>
       <section className="card">
-        <strong>Epic test records</strong>
+        <strong>Import Epic Results</strong>
         <p className="muted">Try a read-only view of Epic’s fictional patient records.</p>
         <button className="ghost" onClick={onEpic}>Open Epic sandbox</button>
       </section>
