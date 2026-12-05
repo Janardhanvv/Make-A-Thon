@@ -1,0 +1,3 @@
+.search-form { display: flex; gap: 8px; }
+.search-form input { flex: 1; min-width: 0; padding: 10px; border: 1px solid #d7dce2; border-radius: 10px; font: inherit; }
+.search-result { text-decoration: none; }
