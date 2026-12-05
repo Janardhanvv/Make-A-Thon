@@ -14,6 +14,7 @@ export default function ResultCard({ result: r }) {
         {r.why && <p className="search-why">{r.why}</p>}
         {r.personal && <p className="search-why">{r.personal}</p>}
         <p className="muted">{simple ? rewritten : r.summary}</p>
+        {r.defined === false && <p className="muted"><em>No short definition found. Open the page to read more.</em></p>}
       </a>
       <label className="search-simple">
         <input type="checkbox" checked={simple} disabled={!canSimplify} onChange={e => setSimple(e.target.checked)} />

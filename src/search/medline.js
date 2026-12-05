@@ -1,4 +1,5 @@
 import { byRelevance } from './relevance.js'
+import { describe } from './describe.js'
 
 // Health topic search using the National Library of Medicine's MedlinePlus
 // web service: https://medlineplus.gov/about/developers/webservices/
@@ -58,5 +59,6 @@ export async function search(term) {
   const url = `${ENDPOINT}?${new URLSearchParams({ db: 'healthTopics', term, retmax: '5' })}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`MedlinePlus returned ${response.status}`);
-  return byRelevance(parseResults(await response.text()), term);
+  const results = parseResults(await response.text()).map((result) => describe(result, term));
+  return byRelevance(results, term);
 }
