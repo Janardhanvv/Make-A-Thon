@@ -1,0 +1,8 @@
+[
+  { "id": 1, "source": "mychart", "from": "MyChart", "date": "2026-12-04", "text": "New test result: Lipid Panel. Your LDL cholesterol is 162 mg/dL (High)." },
+  { "id": 2, "source": "mychart", "from": "MyChart", "date": "2026-12-03", "text": "Appointment reminder: you have a visit scheduled on December 10 at 9:30 AM." },
+  { "id": 3, "source": "voicemail", "from": "Pharmacy", "date": "2026-12-02", "text": "Hi, this is the pharmacy. Your prescription refill is ready for pickup." },
+  { "id": 4, "source": "voicemail", "from": "Clinic front desk", "date": "2026-12-01", "text": "Hello, please call us back when you get a chance. The doctor would like to go over your chest x-ray." },
+  { "id": 5, "source": "mychart", "from": "MyChart", "date": "2026-11-29", "text": "You have a new message from your care team." },
+  { "id": 6, "source": "mychart", "from": "MyChart", "date": "2026-11-27", "text": "A new billing statement is available. Amount due: $45.00." }
+]

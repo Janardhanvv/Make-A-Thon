@@ -1,0 +1,4 @@
+node_modules/
+.env
+# Never commit real patient information
+data/private/
