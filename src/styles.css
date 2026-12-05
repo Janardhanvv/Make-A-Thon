@@ -206,3 +206,20 @@ h2 { color: var(--muted); }
 .ob-nav { display: flex; gap: 8px; margin-top: 8px; }
 .ob-nav .primary { flex: 1; padding: 12px; }
 .onboarding .link { align-self: center; }
+
+/* Inbox: clickable summary, no stripes, less text */
+.card.sealed { background: var(--surface); }
+.summary button { background: var(--accent-soft); border: 2px solid transparent; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; cursor: pointer; color: var(--ink); font: inherit; }
+.summary button b { font-size: 22px; font-weight: 600; color: var(--accent); }
+.summary button span { font-size: 12px; color: var(--muted); }
+.summary button.on { border-color: var(--accent); background: var(--surface); }
+.filter-clear { padding: 4px 0 0; font-size: 13px; }
+.compact-card { display: flex; flex-direction: column; gap: 8px; }
+.compact-card p { margin: 0; }
+.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-pill { align-self: flex-start; font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; }
+.pill-choice { align-self: flex-start; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+.pill-choice b { color: var(--accent); }
+.ghost.small, .primary.small { padding: 7px 14px; font-size: 13px; }
+.link.small { font-size: 13px; padding: 0; align-self: flex-start; }
+.empty { text-align: center; padding: 20px 0; }
