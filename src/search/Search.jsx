@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { search } from './medline.js'
+import { publicSearchUrl, search, searchEndpoint } from './medline.js'
 import { buildContext, tailor } from './context.js'
 import ResultCard from './ResultCard.jsx'
 import './search.css'
@@ -18,21 +18,23 @@ export default function Search({ data, settings, opened }) {
   const [status, setStatus] = useState('')
   const [searched, setSearched] = useState('')
   const latest = useRef(0)
+  const inline = Boolean(searchEndpoint(window.location.hostname, import.meta.env.DEV))
 
   async function onSubmit(event) {
     event.preventDefault()
-    if (!term.trim()) return
+    const typed = term.trim()
+    if (!typed) return
     const request = ++latest.current
     setResults([])
-    setSearched(term.trim())
+    setSearched(typed)
     setStatus('Searching…')
     try {
-      const found = await search(term.trim())
+      const found = await search(typed)
       if (request !== latest.current) return // a newer search replaced this one
       setResults(found)
-      setStatus(found.length ? '' : 'Nothing found. Try a different word.')
+      setStatus(found.length ? `${found.length} topic${found.length === 1 ? '' : 's'} found for “${typed}”.` : 'No matching topics. Try a different word or search the full MedlinePlus site.')
     } catch {
-      if (request === latest.current) setStatus('Health information is unavailable right now. Try again.')
+      if (request === latest.current) setStatus('Inline search is unavailable. You can continue your search on MedlinePlus.')
     }
   }
 
@@ -42,24 +44,32 @@ export default function Search({ data, settings, opened }) {
 
   return (
     <div>
-      <h1 className="page-title">Search</h1>
-      <form className="search-form" role="search" onSubmit={onSubmit}>
+      <h1 className="page-title">Health topic search</h1>
+      <p className="muted" id="search-help">Search the National Library of Medicine’s MedlinePlus using a general health term. Only enter words you want to send to the search service.</p>
+      <form className="search-form" role="search" onSubmit={inline ? onSubmit : undefined}
+        action={inline ? undefined : 'https://connect.medlineplus.gov/application'} method="get"
+        target={inline ? undefined : '_blank'} rel="noopener noreferrer">
         <input
           type="search"
-          aria-label="Search a condition or word from your chart"
-          placeholder="e.g. kidney cancer"
+          aria-label="Health topic"
+          aria-describedby="search-help"
+          name="mainSearchCriteria.v.dn"
+          placeholder="e.g. X-ray"
+          autoComplete="off"
+          required
           maxLength={100}
           value={term}
           onChange={e => setTerm(e.target.value)}
         />
-        <button className="primary">Search</button>
+        <button className="primary" disabled={!term.trim()}>{inline ? 'Search topics' : 'Search MedlinePlus ↗'}</button>
       </form>
-      <label className="search-personal">
+      {inline && data && <label className="search-personal">
         <input type="checkbox" checked={personalize} onChange={e => setPersonalize(e.target.checked)} />
         Sort using my app information (stays on this device)
-      </label>
-      <p className="muted" role="status">{status}</p>
+      </label>}
+      <p className="muted" role="status">{inline ? status : 'Results open on MedlinePlus in a new tab.'}</p>
       {shown.map(r => <ResultCard key={r.url} result={r} />)}
+      {inline && searched && status !== 'Searching…' && <p><a href={publicSearchUrl(searched)} target="_blank" rel="noopener noreferrer">Search MedlinePlus for “{searched}” ↗</a></p>}
       {searched && (
         <div className="card">
           <p className="label">Search other trusted sites</p>
@@ -71,7 +81,8 @@ export default function Search({ data, settings, opened }) {
           ))}
         </div>
       )}
-      <p className="muted">Information from MedlinePlus, National Library of Medicine. Not medical advice.</p>
+      <p><a href="https://medlineplus.gov/healthtopics.html" target="_blank" rel="noopener noreferrer">Browse health topics A–Z ↗</a></p>
+      <p className="muted">For general health information. Your care team can explain what a result means for you.</p>
     </div>
   )
 }
