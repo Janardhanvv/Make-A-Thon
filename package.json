@@ -5,7 +5,8 @@
   "description": "Plain-language view of MyChart notifications and voicemails, plus health information search",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "evaluate": "node ai/evaluate.js"
   },
   "engines": { "node": ">=20" }
 }

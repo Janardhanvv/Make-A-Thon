@@ -7,7 +7,7 @@ const sample = require('../data/sample.json');
 test('sorts each sample notice into the right category', () => {
   assert.deepStrictEqual(
     sample.map((item) => summarize(item).category),
-    ['Test result', 'Appointment', 'Prescription', 'Imaging', 'Message', 'Billing'],
+    ['Test result', 'Appointment', 'Prescription', 'Imaging', 'Message'],
   );
 });
 
@@ -36,4 +36,25 @@ test('turns MedlinePlus XML into plain text', () => {
     title: 'Asthma',
     summary: "What is it? A lung disease. It's long-term.",
   }]);
+});
+
+test('lists AI tasks and rejects unknown ones', () => {
+  const ai = require('../ai');
+  assert.ok(ai.listTasks().includes('notice-category'));
+  assert.throws(() => ai.run('../nope', 'text'), /Unknown AI task/);
+});
+
+test('hides billing and insurance notices only', () => {
+  const { isBilling } = require('../lib/filter');
+  for (const text of [
+    'A new billing statement is available. Amount due: $45.00.',
+    'Your payment is past due.',
+    'Your insurance claim was processed.',
+    'You owe a balance from your last stay.',
+  ]) assert.equal(isBilling({ text }), true, text);
+  for (const text of [
+    'Your balance test results are ready.',
+    'Your prescription is ready for pickup.',
+    ...sample.map((item) => item.text),
+  ]) assert.equal(isBilling({ text }), false, text);
 });

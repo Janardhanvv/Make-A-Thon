@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { summarize } = require('./lib/summarize');
+const { isBilling } = require('./lib/filter');
 const { search } = require('./lib/medline');
 const sample = require('./data/sample.json');
 
@@ -20,7 +21,7 @@ const server = http.createServer(async (req, res) => {
   const { pathname, searchParams } = new URL(req.url, 'http://localhost');
 
   if (pathname === '/api/notifications') {
-    return send(res, 200, sample.map(summarize));
+    return send(res, 200, sample.filter((item) => !isBilling(item)).map(summarize));
   }
 
   if (pathname === '/api/search') {

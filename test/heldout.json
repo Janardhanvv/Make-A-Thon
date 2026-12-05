@@ -1,0 +1,19 @@
+[
+  ["test", "Your thyroid labs are back."],
+  ["test", "Results from yesterday's blood draw have posted."],
+  ["test", "We got your strep test back."],
+  ["test", "Your vitamin D level is now viewable."],
+  ["imaging", "The scan of your shoulder has been read."],
+  ["imaging", "Your sonogram pictures are in."],
+  ["imaging", "Please call about your MRI."],
+  ["prescription", "Your pills are waiting at the drugstore."],
+  ["prescription", "The refill you asked for was sent over."],
+  ["prescription", "Your medicine is ready."],
+  ["appointment", "See you Friday at 10, call if you cannot make it."],
+  ["appointment", "Would you like to move your visit to Thursday?"],
+  ["appointment", "You are booked for next month."],
+  ["message", "The nurse sent you a note."],
+  ["message", "You have unread messages."],
+  [null, "Happy holidays from all of us."],
+  [null, "Parking garage closed for repairs."]
+]
