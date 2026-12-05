@@ -2,73 +2,47 @@ import { useState } from 'react'
 import PracticeCallbacks from './PracticeCallbacks.jsx'
 import { itemMode, practiceItem } from '../demoState.js'
 
-// The three summary tiles double as filters. Tap one to see only those items, tap again for everything.
-const FILTERS = {
-  waiting: { label: 'waiting for you' },
-  calls: { label: 'calls to expect' },
-  upcoming: { label: 'coming up' },
-}
-
+// Home answers one question first: what needs me now? Everything else waits
+// below. Sorting uses the item type and the patient's own choices, never report wording.
 export default function Inbox({ data, state, update, onOpen, onPlan }) {
-  const [filter, setFilter] = useState(null)
-  const modeLabel = id => data.modes.find(m => m.id === id).short
   const inbox = data.inbox.map(item => practiceItem(state, item))
+  const hasOpenCallback = item => state.callbacks[item.id] && state.callbacks[item.id].stage !== 'completed'
+  const needsYou = item => item.kind !== 'upcoming' && (
+    item.kind === 'call' || hasOpenCallback(item) ||
+    (item.kind === 'result' && !state.opened[item.id] && itemMode(state, item) !== 'quiet'))
 
-  const isWaiting = item => item.kind === 'result' && !state.opened[item.id] &&
-    !['show', 'quiet'].includes(itemMode(state, item))
-  const counts = {
-    waiting: inbox.filter(isWaiting).length,
-    calls: data.expectedCalls.length,
-    upcoming: inbox.filter(item => item.kind === 'upcoming').length,
-  }
-  const matches = item =>
-    !filter ||
-    (filter === 'waiting' && isWaiting(item)) ||
-    (filter === 'upcoming' && item.kind === 'upcoming') ||
-    (filter === 'calls' && item.kind === 'call')
+  const needs = inbox.filter(needsYou)
+  const upcoming = inbox.filter(item => item.kind === 'upcoming')
+  const later = inbox.filter(item => item.kind !== 'upcoming' && !needsYou(item))
+  const topic = item => data.groups.find(group => group.id === item.group).label
+  const row = item => (
+    <div key={item.id}>
+      <p className="topic-line">{topic(item)}</p>
+      <Item item={item} data={data} state={state} update={update} onOpen={() => onOpen(item.id)} onPlan={onPlan} />
+    </div>
+  )
 
   return (
     <div>
-      <h1 className="page-title">Your inbox</h1>
-      <div className="summary" role="group" aria-label="Filter your inbox">
-        {Object.entries(FILTERS).map(([id, f]) => (
-          <button key={id} aria-pressed={filter === id} className={filter === id ? 'on' : ''}
-            onClick={() => setFilter(filter === id ? null : id)}>
-            <b>{counts[id]}</b><span>{f.label}</span>
-          </button>
-        ))}
-      </div>
+      <h1 className="page-title">
+        {needs.length ? needs.length + (needs.length === 1 ? ' thing needs you' : ' things need you') : 'Nothing needs you now'}
+      </h1>
+      {needs.map(row)}
 
-      {filter && (
-        <button className="link filter-clear" onClick={() => setFilter(null)}>Show everything</button>
-      )}
-
-      {filter === 'calls' && data.expectedCalls.map(call => (
+      <h2>Coming up</h2>
+      {data.expectedCalls.map(call => (
         <div key={call.who} className="card compact-card">
-          <div className="row-between"><strong>{call.who}</strong><span className="tag next">{call.when}</span></div>
-          <p className="muted one-line">{call.why}</p>
+          <div className="row-between"><strong>Call from {call.who}</strong><span className="tag next">{call.when}</span></div>
+          <p className="muted">{call.why}</p>
         </div>
       ))}
+      {upcoming.map(row)}
 
-      {data.groups.map(group => {
-        const items = inbox.filter(item => item.group === group.id && matches(item))
-        if (!items.length) return null
-        return (
-          <section key={group.id}>
-            <div className="group-head">
-              <h2>{group.label}</h2>
-              <span className="mode-chip">{modeLabel(state.settings[group.id].mode)}</span>
-            </div>
-            {items.map(item => (
-              <Item key={item.id} item={item} data={data} state={state} update={update}
-                onOpen={() => onOpen(item.id)} onPlan={onPlan} />
-            ))}
-          </section>
-        )
-      })}
-
-      {filter && filter !== 'calls' && !inbox.some(matches) && (
-        <p className="muted empty">Nothing here right now.</p>
+      {later.length > 0 && (
+        <details className="fold">
+          <summary>Can wait ({later.length})</summary>
+          {later.map(row)}
+        </details>
       )}
     </div>
   )
@@ -93,6 +67,8 @@ function Item({ item, data, state, update, onOpen, onPlan }) {
           <strong>{item.title}</strong>
           <span className="muted">{item.date.replace('Scheduled ', '')}</span>
         </div>
+        <details>
+          <summary className="muted">Options</summary>
         {choosing ? (
           <div className="chips" role="group" aria-label={'Choice for ' + item.title}>
             {modes.map(m => (
@@ -108,6 +84,7 @@ function Item({ item, data, state, update, onOpen, onPlan }) {
         )}
         {item.sampleResult && <button type="button" className="link small"
           onClick={() => update({ type: 'sample-arrival', id: item.id })}>Simulate result arrival</button>}
+        </details>
         {callback}
       </div>
     )

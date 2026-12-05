@@ -22,18 +22,6 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
   return (
     <div>
       <h1 className="page-title">Settings</h1>
-      <section className="card">
-        <strong>Import Epic Results</strong>
-        <p className="muted">Try a read-only view of Epic’s fictional patient records.</p>
-        <button className="ghost" onClick={onEpic}>Open Epic sandbox</button>
-      </section>
-
-      <section className="card">
-        <strong>Setup questions</strong>
-        <p className="muted">Go through the first-day questions again. Your current choices are kept until you save.</p>
-        <button className="ghost" onClick={onRedoSetup}>Redo setup</button>
-      </section>
-
       <h2>How news reaches me</h2>
       <p className="muted">Choose how to open each topic. You can also choose separately for an upcoming test.</p>
       {data.groups.map(g => (
@@ -48,6 +36,8 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
                 aria-pressed={settings[g.id].mode === m.id} onClick={() => change(g.id, { mode: m.id })}>{m.short}</button>
             ))}
           </div>
+          <details>
+          <summary className="muted">More</summary>
           <div className="swatches" role="group" aria-label={'Color for ' + g.label}>
             {SWATCHES.map(c => (
               <button key={c} className={'swatch ' + (colorFor(g, colors) === c ? 'on' : '')} style={{ background: c }}
@@ -59,9 +49,12 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
               onChange={e => change(g.id, { explain: e.target.checked })} />
             Offer a plain-language example
           </label>
+          </details>
         </section>
       ))}
 
+      <details className="fold">
+        <summary>Pages and appearance</summary>
       <h2>My pages</h2>
       <section className="card list">
         <p className="muted">Turn pages on or off, and put them in the order you like. The first one opens when you start the app.</p>
@@ -89,12 +82,28 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
           options={[['cozy', 'Roomy'], ['compact', 'Compact']]} />
       </section>
 
+      </details>
+
+      <details className="fold">
+        <summary>People, setup and data</summary>
       <h2>People</h2>
       <section className="card">
         <p className="label">My person</p>
         <p>{data.person.name} ({data.person.relation})</p>
         <p className="label">My doctor for hard news</p>
         <p>{data.doctor.name}, {data.doctor.role}</p>
+      </section>
+
+      <section className="card">
+        <strong>Import Epic Results</strong>
+        <p className="muted">Try a read-only view of Epic’s fictional patient records.</p>
+        <button className="ghost" onClick={onEpic}>Open Epic sandbox</button>
+      </section>
+
+      <section className="card">
+        <strong>Setup questions</strong>
+        <p className="muted">Go through the first-day questions again. Your current choices are kept until you save.</p>
+        <button className="ghost" onClick={onRedoSetup}>Redo setup</button>
       </section>
 
       <section className="card">
@@ -108,6 +117,7 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
           </div>
         </> : <button className="link" onClick={() => setResetting(true)}>Reset demo</button>}
       </section>
+      </details>
     </div>
   )
 }

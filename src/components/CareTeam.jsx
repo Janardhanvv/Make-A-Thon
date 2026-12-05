@@ -57,10 +57,8 @@ export default function CareTeam({ data, state, draft, setDraft, update, onPlan,
         </div>
       </section>
 
-      <PracticeCallbacks data={data} callbacks={state.callbacks} update={update} />
-      <h2>My private follow-up plans</h2>
       <p role="status" className="ok-text">{feedback}</p>
-      {!state.plans.length && <p className="muted">Your saved plans will appear here.</p>}
+      {state.plans.length > 0 && <h2>My follow-up plans</h2>}
       {state.plans.map(p => (
         <article key={p.id} className="card plan-entry">
           <div className="row-between"><strong>{p.who}</strong><span className={'tag ' + (p.done ? 'ok' : 'wait')}>{p.done ? 'Completed by me' : 'To do'}</span></div>
@@ -91,13 +89,10 @@ export default function CareTeam({ data, state, draft, setDraft, update, onPlan,
           {!matches.length && <p className="muted">No matching questions or answers.</p>}
         </details>
       )}
-      <h2>Example care-team calls</h2>
-      {data.expectedCalls.map(c => (
-        <div key={c.who} className="card">
-          <div className="row-between"><strong>{c.who}</strong><span className="tag next">{c.when}</span></div>
-          <p>{c.why}</p><p className="muted">Example caller · {c.from}</p>
-        </div>
-      ))}
+      <details className="fold">
+        <summary>Ask for a callback</summary>
+        <PracticeCallbacks data={data} callbacks={state.callbacks} update={update} />
+      </details>
     </div>
   )
 }
