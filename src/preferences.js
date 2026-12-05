@@ -11,7 +11,7 @@ export function readPreferences(storage) {
   return preferences()
 }
 export const PAGES = {
-  inbox: { label: 'Inbox', icon: 'inbox' },
+  inbox: { label: 'Home', icon: 'inbox' },
   team: { label: 'Care team', icon: 'team' },
   calendar: { label: 'Calendar', icon: 'calendar' },
   search: { label: 'Search', icon: 'search' },
