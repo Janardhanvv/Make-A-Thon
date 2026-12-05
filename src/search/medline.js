@@ -1,3 +1,5 @@
+import { byRelevance } from './relevance.js'
+
 // Health topic search using the National Library of Medicine's MedlinePlus
 // web service: https://medlineplus.gov/about/developers/webservices/
 // Address of the hosted relay (see relay/README.md). If emptied, search only
@@ -23,9 +25,19 @@ function toText(raw) {
   return decode(html).replace(/\s+/g, ' ').trim();
 }
 
-function shorten(text, max = 420) {
-  if (text.length <= max) return text;
-  return text.slice(0, text.lastIndexOf(' ', max)) + '…';
+// A brief description: starts at the sentence that defines the topic if there is
+// one, otherwise at the beginning. Leaves out the question headings
+// ("What is asthma?") that MedlinePlus puts between paragraphs.
+function shorten(text, title = '', max = 180) {
+  const sentences = text.split(/(?<=[.?!])\s+/).filter((sentence) => sentence && !sentence.endsWith('?'));
+  const name = title.toLowerCase();
+  const defining = sentences.findIndex((sentence) => name && sentence.toLowerCase().replace(/^(a|an|the) /, '').startsWith(name));
+  const start = Math.max(defining, 0);
+  let brief = sentences[start] || '';
+  const next = sentences[start + 1];
+  if (next && brief.length + next.length < max) brief += ' ' + next;
+  if (brief.length <= max) return brief;
+  return brief.slice(0, brief.lastIndexOf(' ', max)) + '…';
 }
 
 export function parseResults(xml) {
@@ -35,7 +47,9 @@ export function parseResults(xml) {
       const found = body.match(new RegExp(`<content name="${name}">([\\s\\S]*?)</content>`));
       return found ? toText(found[1]) : '';
     };
-    results.push({ url: decode(url), title: field('title'), summary: shorten(field('FullSummary')) });
+    const text = field('FullSummary');
+    const altTitles = [...body.matchAll(/<content name="altTitle">([\s\S]*?)<\/content>/g)].map((a) => toText(a[1]));
+    results.push({ url: decode(url), title: field('title'), altTitles, text, summary: shorten(text, field('title')) });
   }
   return results;
 }
@@ -44,5 +58,5 @@ export async function search(term) {
   const url = `${ENDPOINT}?${new URLSearchParams({ db: 'healthTopics', term, retmax: '5' })}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`MedlinePlus returned ${response.status}`);
-  return parseResults(await response.text());
+  return byRelevance(parseResults(await response.text()), term);
 }
