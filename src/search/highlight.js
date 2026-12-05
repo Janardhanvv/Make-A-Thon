@@ -13,6 +13,7 @@ export function highlightLink(url, sentence) {
   return `${url}#:~:text=${target}`
 }
 
-// The sentence shown to the patient: the one quoted as mentioning the search,
+// The sentence to highlight: the description picked for the topic, otherwise the
+// one quoted as mentioning the search,
 // otherwise the first sentence of the summary.
-export const shownSentence = result => result.match || result.summary.split(/(?<=[.?!])\s+/)[0]
+export const shownSentence = result => result.anchor || result.match || result.summary.split(/(?<=[.?!])\s+/)[0]
