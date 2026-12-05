@@ -47,7 +47,7 @@ export default function App() {
                 onOpen={open} setStatus={setStatus} onChoose={chooseFor} />
             )}
             {tab === 'team' && <CareTeam data={data} />}
-            {tab === 'search' && <Search />}
+            {tab === 'search' && <Search data={data} settings={settings} opened={opened} />}
             {tab === 'settings' && <Settings data={data} settings={settings} setSettings={setSettings} />}
           </main>
         )}
