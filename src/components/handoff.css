@@ -1,0 +1,15 @@
+.appbar { gap: .5rem; }
+.demo-context { font-size: .78rem; color: var(--muted); }
+.handoff-form { display: grid; gap: .55rem; }
+.handoff-form h2, .card h2:first-child { margin-top: 0; }
+.handoff-search, .handoff-form label { display: grid; gap: .3rem; font-size: .9rem; }
+.handoff-search input, .handoff-form input, .handoff-form textarea { width: 100%; padding: .55rem; color: var(--ink); font: inherit; border: 1px solid var(--muted); border-radius: .5rem; background: var(--surface); }
+.handoff-form textarea { min-height: 4rem; resize: vertical; }
+.handoff-form button { justify-self: start; }
+.question-entry { padding: .55rem 0; border-bottom: 1px solid var(--line); margin-bottom: .55rem; }
+.question-entry, .plan-entry { overflow-wrap: anywhere; }
+.question-entry .link { display: block; }
+
+.handoff-search { margin-top: .75rem; }
+.callback-report-link { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0 0 .5rem; text-align: left; color: inherit; background: none; border: 0; }
+.report-source { display: block; }

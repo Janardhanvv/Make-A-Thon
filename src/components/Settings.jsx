@@ -1,9 +1,11 @@
-import { PAGES } from '../App.jsx'
+import { useState } from 'react'
+import { PAGES } from '../preferences.js'
 import Icon from './Icon.jsx'
 
 // Settings: the patient shapes both how news reaches them and how the app itself looks.
-export default function Settings({ data, settings, setSettings, prefs, setPrefs, onReset }) {
-  const update = (gid, patch) => setSettings(s => ({ ...s, [gid]: { ...s[gid], ...patch } }))
+export default function Settings({ data, settings, update, prefs, setPrefs, onReset, onEpic }) {
+  const [resetting, setResetting] = useState(false)
+  const change = (group, patch) => update({ type: 'group-choice', group, patch })
   const setPref = patch => setPrefs(p => ({ ...p, ...patch }))
 
   const togglePage = id => setPref({ pages: prefs.pages.map(p => (p.id === id ? { ...p, on: !p.on } : p)) })
@@ -18,25 +20,30 @@ export default function Settings({ data, settings, setSettings, prefs, setPrefs,
   return (
     <div>
       <h1 className="page-title">Settings</h1>
-      <p className="muted">Everything here is your choice. Change it any time.</p>
+      <section className="card">
+        <strong>Epic test records</strong>
+        <p className="muted">Try a read-only view of Epic’s fictional patient records.</p>
+        <button className="ghost" onClick={onEpic}>Open Epic sandbox</button>
+      </section>
 
       <h2>How news reaches me</h2>
+      <p className="muted">Choose how to open each topic. You can also choose separately for an upcoming test.</p>
       {data.groups.map(g => (
         <section key={g.id} className="card">
           <div className="row-between">
             <strong>{g.label}</strong>
           </div>
           <p className="muted">{g.hint}</p>
-          <div className="chips">
+          <div className="chips" role="group" aria-label={'Usual choice for ' + g.label}>
             {data.modes.map(m => (
               <button key={m.id} className={`chip ${settings[g.id].mode === m.id ? 'on' : ''}`}
-                onClick={() => update(g.id, { mode: m.id })}>{m.short}</button>
+                aria-pressed={settings[g.id].mode === m.id} onClick={() => change(g.id, { mode: m.id })}>{m.short}</button>
             ))}
           </div>
           <label className="toggle">
             <input type="checkbox" checked={settings[g.id].explain}
-              onChange={e => update(g.id, { explain: e.target.checked })} />
-            Offer a plain-language explanation
+              onChange={e => change(g.id, { explain: e.target.checked })} />
+            Offer a plain-language example
           </label>
         </section>
       ))}
@@ -48,11 +55,11 @@ export default function Settings({ data, settings, setSettings, prefs, setPrefs,
           <div key={p.id} className="page-row">
             <span className="page-name"><Icon name={PAGES[p.id].icon} size={20} />{PAGES[p.id].label}</span>
             <div className="page-ctrl">
-              <button className="icon-btn" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><Icon name="up" size={18} /></button>
-              <button className="icon-btn" aria-label="Move down" disabled={i === prefs.pages.length - 1} onClick={() => move(i, 1)}><Icon name="down" size={18} /></button>
+              <button className="icon-btn" aria-label={'Move ' + PAGES[p.id].label + ' up'} disabled={i === 0} onClick={() => move(i, -1)}><Icon name="up" size={18} /></button>
+              <button className="icon-btn" aria-label={'Move ' + PAGES[p.id].label + ' down'} disabled={i === prefs.pages.length - 1} onClick={() => move(i, 1)}><Icon name="down" size={18} /></button>
               {PAGES[p.id].locked
                 ? <span className="icon-btn ghosted" title="Settings always stays on"><Icon name="lock" size={18} /></span>
-                : <Switch on={p.on} onChange={() => togglePage(p.id)} />}
+                : <Switch label={PAGES[p.id].label} on={p.on} onChange={() => togglePage(p.id)} />}
             </div>
           </div>
         ))}
@@ -76,14 +83,24 @@ export default function Settings({ data, settings, setSettings, prefs, setPrefs,
         <p>{data.doctor.name}, {data.doctor.role}</p>
       </section>
 
-      <button className="ghost wide" onClick={onReset}>Reset demo</button>
+      <section className="card">
+        <strong>Practice data on this device</strong>
+        <p className="muted">Your practice choices, callbacks, plans and questions are saved in this browser.</p>
+        {resetting ? <>
+          <p>Clear these practice entries and restore the default pages and appearance?</p>
+          <div className="actions">
+            <button className="ghost" onClick={onReset}>Clear practice changes</button>
+            <button className="link" onClick={() => setResetting(false)}>Cancel</button>
+          </div>
+        </> : <button className="link" onClick={() => setResetting(true)}>Reset demo</button>}
+      </section>
     </div>
   )
 }
 
-function Switch({ on, onChange }) {
+function Switch({ label, on, onChange }) {
   return (
-    <button role="switch" aria-checked={on} className={`switch ${on ? 'on' : ''}`} onClick={onChange}>
+    <button role="switch" aria-label={'Show ' + label} aria-checked={on} className={`switch ${on ? 'on' : ''}`} onClick={onChange}>
       <span />
     </button>
   )
@@ -93,9 +110,9 @@ function Picker({ label, value, onChange, options }) {
   return (
     <div className="picker">
       <span className="label">{label}</span>
-      <div className="segmented">
+      <div className="segmented" role="group" aria-label={label}>
         {options.map(([v, text]) => (
-          <button key={v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{text}</button>
+          <button key={v} className={value === v ? 'on' : ''} aria-pressed={value === v} onClick={() => onChange(v)}>{text}</button>
         ))}
       </div>
     </div>

@@ -1,38 +1,33 @@
-// The inbox is grouped by the patient's own priorities, never by "good" or "bad".
-// How each item appears depends only on the mode the patient chose for its group.
+import PracticeCallbacks from './PracticeCallbacks.jsx'
+import { itemMode, practiceItem } from '../demoState.js'
 
-export default function Inbox({ data, settings, opened, status, onOpen, setStatus, onChoose }) {
-  const { inbox, groups, modes, person, doctor } = data
-  const modeLabel = id => modes.find(m => m.id === id).short
-
+export default function Inbox({ data, state, update, onOpen, onPlan }) {
+  const modeLabel = id => data.modes.find(m => m.id === id).short
+  const inbox = data.inbox.map(item => practiceItem(state, item))
+  const waiting = inbox.filter(item => item.kind === 'result' && !state.opened[item.id] &&
+    !['show', 'quiet'].includes(itemMode(state, item))).length
+  const upcoming = inbox.filter(item => item.kind === 'upcoming').length
   return (
     <div>
       <p className="hello">Good to see you, {data.patient.name}</p>
       <h1 className="page-title">Your inbox</h1>
-
-      {/* A calm summary first, so nothing arrives as a surprise */}
       <div className="summary">
-        <div><b>{inbox.filter(i => i.kind === 'result' && !opened[i.id] && !['show', 'quiet'].includes(settings[i.group].mode)).length}</b><span>waiting for you</span></div>
+        <div><b>{waiting}</b><span>waiting for you</span></div>
         <div><b>{data.expectedCalls.length}</b><span>calls to expect</span></div>
-        <div><b>{inbox.filter(i => i.kind === 'upcoming').length}</b><span>coming up</span></div>
+        <div><b>{upcoming}</b><span>coming up</span></div>
       </div>
-
-      {groups.map(g => {
-        const items = inbox.filter(i => i.group === g.id)
+      {data.groups.map(group => {
+        const items = inbox.filter(item => item.group === group.id)
         if (!items.length) return null
-        const mode = settings[g.id].mode
         return (
-          <section key={g.id}>
+          <section key={group.id}>
             <div className="group-head">
-              <h2>{g.label}</h2>
-              <span className="mode-chip">{modeLabel(mode)}</span>
+              <h2>{group.label}</h2>
+              <span className="mode-chip">Usually · {modeLabel(state.settings[group.id].mode)}</span>
             </div>
             {items.map(item => (
-              <Item key={item.id} item={item} mode={mode} opened={opened[item.id]} status={status[item.id]}
-                person={person} doctor={doctor} modes={modes}
-                onOpen={() => onOpen(item.id)}
-                onStatus={text => setStatus(s => ({ ...s, [item.id]: text }))}
-                onChoose={m => onChoose(g.id, m)} />
+              <Item key={item.id} item={item} data={data} state={state} update={update}
+                onOpen={() => onOpen(item.id)} onPlan={onPlan} />
             ))}
           </section>
         )
@@ -41,54 +36,57 @@ export default function Inbox({ data, settings, opened, status, onOpen, setStatu
   )
 }
 
-function Item({ item, mode, opened, status, person, doctor, modes, onOpen, onStatus, onChoose }) {
-  // A result that hasn't come back yet: patient chooses delivery now
+function Item({ item, data, state, update, onOpen, onPlan }) {
+  const mode = itemMode(state, item)
+  const { person, careManager, modes } = data
+  const override = state.itemModes[item.id]
+  const change = choice => update({ type: 'item-choice', id: item.id, mode: choice })
+  const hasCallback = Boolean(state.callbacks[item.id])
+  const offerCallback = item.kind === 'result' && mode === 'doctor' && !state.opened[item.id]
+  const callback = (hasCallback || offerCallback) &&
+    <PracticeCallbacks data={data} callbacks={state.callbacks} update={update} itemId={item.id} />
   if (item.kind === 'upcoming') {
     return (
       <div className="card stack">
         <span className="tag next">Coming up · {item.date}</span>
         <strong>{item.title}</strong>
         <p className="muted">{item.reason}</p>
-        <p className="label">When this result is ready, how should it reach you?</p>
-        <div className="chips">
-          {modes.filter(m => m.id !== 'quiet').map(m => (
-            <button key={m.id} className={`chip ${mode === m.id ? 'on' : ''}`} onClick={() => onChoose(m.id)}>{m.short}</button>
+        <p className="label">How would you like to open this result?</p>
+        <div className="chips" role="group" aria-label={'Choice for ' + item.title}>
+          {modes.map(m => (
+            <button key={m.id} aria-pressed={mode === m.id}
+              className={'chip ' + (mode === m.id ? 'on' : '')} onClick={() => change(m.id)}>{m.short}</button>
           ))}
         </div>
+        {item.sampleResult && <button type="button" className="ghost"
+          onClick={() => update({ type: 'sample-arrival', id: item.id })}>Simulate result arrival</button>}
+        {override && <button type="button" className="link" onClick={() => change(null)}>Use my usual choice</button>}
+        {callback}
       </div>
     )
   }
 
-  // Calls show who and why, so the patient knows whether it matters
   if (item.kind === 'call') {
     return (
       <div className="card">
-        <div className="row-between"><strong>📞 {item.title}</strong><span className="muted">{item.date}</span></div>
+        <div className="row-between"><strong>{item.title}</strong><span className="muted">{item.date}</span></div>
         <p>{item.reason}</p>
-        {status ? <p className="ok-text">{status}</p> : (
-          <div className="actions">
-            <button className="ghost" onClick={() => onStatus('Calling back...')}>Call back</button>
-            <button className="ghost" onClick={() => onStatus('Text sent. Maria will reply with times.')}>Reply by text</button>
-          </div>
-        )}
+        <button className="ghost" onClick={() => onPlan(item, careManager.name, item.reason)}>Plan a callback</button>
+        {callback}
       </div>
     )
   }
 
-  // Already opened, or set to show right away / quiet: plain card
-  if (opened || mode === 'show' || mode === 'quiet') {
-    return (
-      <button className="card row" onClick={onOpen}>
-        <div>
-          <strong>{item.title}</strong>
-          <p className="muted">{item.source} · {item.date}</p>
-        </div>
-        <span className="chev">›</span>
+  if (state.opened[item.id] || mode === 'show' || mode === 'quiet') {
+    const openButton = (
+      <button className={hasCallback ? 'callback-report-link' : 'card row'} onClick={onOpen}>
+        <span><strong>{item.title}</strong><span className="muted report-source">{item.source} · {item.date}</span></span>
+        <span className="chev" aria-hidden="true">›</span>
       </button>
     )
+    return hasCallback ? <div className="card">{openButton}{callback}</div> : openButton
   }
 
-  // Shielded: content stays covered until the patient acts
   return (
     <div className="card sealed">
       <div className="row-between">
@@ -96,36 +94,23 @@ function Item({ item, mode, opened, status, person, doctor, modes, onOpen, onSta
         <span className="muted">{item.date}</span>
       </div>
       <strong>{item.title}</strong>
-
-      {mode === 'hold' && (
+      {mode === 'hold' && <p className="muted">Your report is covered until you’re ready.</p>}
+      {mode === 'together' && (
         <>
-          <p className="muted">This is here whenever you're ready. Nothing in it is shown until you open it.</p>
-          <button className="primary" onClick={onOpen}>Open now</button>
+          <p className="muted">You chose to read this with {person.name}.</p>
+          <button className="ghost" onClick={() => onPlan(item, person.name, 'Arrange a time to read ' + item.title + ' together.')}>
+            Plan a time together
+          </button>
         </>
       )}
-
-      {mode === 'together' && (status ? (
-        <>
-          <p className="ok-text">{status}</p>
-          <button className="ghost" onClick={onOpen}>We're together, open it</button>
-        </>
-      ) : (
-        <>
-          <p className="muted">You chose to open results like this with {person.name}.</p>
-          <div className="actions">
-            <button className="primary" onClick={() => onStatus(`${person.name} was notified. Open it together when you're both ready.`)}>Let {person.name} know</button>
-            <button className="ghost" onClick={onOpen}>Open alone</button>
-          </div>
-        </>
-      ))}
-
       {mode === 'doctor' && (
         <>
-          <p className="muted">You chose to hear results like this from your doctor first.</p>
-          <p className="ok-text">{item.doctorCall || `${doctor.name}'s office will call to set a time.`}</p>
-          <button className="ghost" onClick={onOpen}>Open it myself instead</button>
+          <p className="muted">You chose to talk with your doctor before reading this.</p>
+          {!hasCallback && <p className="muted">{item.doctorCall || 'A call time has not been recorded.'}</p>}
         </>
       )}
+      {callback}
+      <button className="primary" onClick={onOpen}>Open report now</button>
     </div>
   )
 }
