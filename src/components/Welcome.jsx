@@ -1,4 +1,4 @@
-// First screen: bring in your own records, or try the practice chart.
+// First screen: bring in your records from Epic, or enter your information yourself.
 export default function Welcome({ epicAvailable, onConnect, onPractice }) {
   return (
     <div className="welcome">
@@ -7,15 +7,15 @@ export default function Welcome({ epicAvailable, onConnect, onPractice }) {
       <p className="muted">Choose how each piece of medical news reaches you. Routine updates and big news never arrive the same way.</p>
 
       <button className="primary welcome-btn" onClick={onConnect} disabled={!epicAvailable}>
-        Sign in with MyChart
+        Sign in with Epic MyChart
       </button>
       <p className="muted small-note">
         {epicAvailable
-          ? 'Uses Epic’s test environment. Read-only: Waypoin+ sees report names and dates, never what they say.'
+          ? 'Read-only. Waypoin+ sees report names, dates and your care team, never what results say.'
           : 'MyChart sign-in appears once the team adds its Epic sandbox client ID.'}
       </p>
 
-      <button className="ghost welcome-btn" onClick={onPractice}>Try the practice chart</button>
+      <button className="ghost welcome-btn" onClick={onPractice}>Enter my information manually</button>
     </div>
   )
 }

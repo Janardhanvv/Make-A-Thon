@@ -238,3 +238,21 @@ h2 { color: var(--muted); }
 .welcome-btn { width: 100%; padding: 13px; font-size: 15px; }
 .welcome-btn:disabled { opacity: .5; }
 .small-note { font-size: 12.5px; margin-top: -4px; }
+
+/* Drag to reorder */
+.sortable { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.sortable-item { display: flex; align-items: stretch; gap: 6px; transition: transform .1s; }
+.sortable-item.dragging { opacity: .85; transform: scale(1.02); }
+.sortable-body { flex: 1; min-width: 0; }
+.sortable-body > .card, .sortable-body > .ob-topic { margin-bottom: 0; height: 100%; }
+.drag-handle { touch-action: none; cursor: grab; border: 0; background: none; color: var(--muted); padding: 0 2px; font-size: 18px; letter-spacing: -3px; }
+.drag-handle:active { cursor: grabbing; }
+.sortable-arrows { display: flex; flex-direction: column; justify-content: center; }
+.sortable-arrows .icon-btn { font-size: 10px; padding: 3px 6px; }
+/* A topic the patient has decided on turns gray */
+.ob-topic.picked { background: var(--bg); }
+.ob-topic.picked strong { color: var(--muted); }
+.ob-topic.flat { padding: 12px 14px; }
+.team-topic { display: flex; flex-direction: column; gap: 6px; }
+.team-row { font-size: 14px; }
+.topic-line { display: flex; align-items: center; }

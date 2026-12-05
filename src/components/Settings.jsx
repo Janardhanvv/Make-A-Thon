@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { PAGES } from '../preferences.js'
 import Icon from './Icon.jsx'
-import { SWATCHES, colorFor, useTopicColors } from '../topicColors.js'
+import { SWATCHES, colorFor, orderGroups, useTopicColors, useTopicOrder } from '../topicColors.js'
+import SortableList from './SortableList.jsx'
 
 // Settings: the patient shapes both how news reaches them and how the app itself looks.
 export default function Settings({ data, settings, update, prefs, setPrefs, onReset, onEpic, onRedoSetup }) {
   const [colors, setColor] = useTopicColors()
+  const [order, setOrder] = useTopicOrder()
+  const groups = orderGroups(data.groups, order)
   const [resetting, setResetting] = useState(false)
   const change = (group, patch) => update({ type: 'group-choice', group, patch })
   const setPref = patch => setPrefs(p => ({ ...p, ...patch }))
@@ -23,35 +26,34 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
     <div>
       <h1 className="page-title">Settings</h1>
       <h2>How news reaches me</h2>
-      <p className="muted">Choose how to open each topic. You can also choose separately for an upcoming test.</p>
-      {data.groups.map(g => (
-        <section key={g.id} className="card topic-card" style={{ '--topic': colorFor(g, colors) }}>
-          <div className="row-between">
+      <p className="muted">Drag topics into the order that matters to you. Your inbox follows this order.</p>
+      <SortableList label="Your topics" onReorder={setOrder}
+        items={groups.map(g => ({ id: g.id, label: g.label, g }))}
+        renderItem={({ g }) => (
+          <section className="card topic-card" style={{ '--topic': colorFor(g, colors) }}>
             <strong><span className="topic-dot" aria-hidden="true" />{g.label}</strong>
-          </div>
-          <p className="muted">{g.hint}</p>
-          <div className="chips" role="group" aria-label={'Usual choice for ' + g.label}>
-            {data.modes.map(m => (
-              <button key={m.id} className={`chip ${settings[g.id].mode === m.id ? 'on' : ''}`}
-                aria-pressed={settings[g.id].mode === m.id} onClick={() => change(g.id, { mode: m.id })}>{m.short}</button>
-            ))}
-          </div>
-          <details>
-          <summary className="muted">More</summary>
-          <div className="swatches" role="group" aria-label={'Color for ' + g.label}>
-            {SWATCHES.map(c => (
-              <button key={c} className={'swatch ' + (colorFor(g, colors) === c ? 'on' : '')} style={{ background: c }}
-                aria-label={'Use this color'} aria-pressed={colorFor(g, colors) === c} onClick={() => setColor(g.id, c)} />
-            ))}
-          </div>
-          <label className="toggle">
-            <input type="checkbox" checked={settings[g.id].explain}
-              onChange={e => change(g.id, { explain: e.target.checked })} />
-            Offer a plain-language example
-          </label>
-          </details>
-        </section>
-      ))}
+            <div className="chips" role="group" aria-label={'Usual choice for ' + g.label}>
+              {data.modes.map(m => (
+                <button key={m.id} className={`chip ${settings[g.id].mode === m.id ? 'on' : ''}`}
+                  aria-pressed={settings[g.id].mode === m.id} onClick={() => change(g.id, { mode: m.id })}>{m.short}</button>
+              ))}
+            </div>
+            <details>
+              <summary className="muted">More</summary>
+              <div className="swatches" role="group" aria-label={'Color for ' + g.label}>
+                {SWATCHES.map(c => (
+                  <button key={c} className={'swatch ' + (colorFor(g, colors) === c ? 'on' : '')} style={{ background: c }}
+                    aria-label={'Use this color'} aria-pressed={colorFor(g, colors) === c} onClick={() => setColor(g.id, c)} />
+                ))}
+              </div>
+              <label className="toggle">
+                <input type="checkbox" checked={settings[g.id].explain}
+                  onChange={e => change(g.id, { explain: e.target.checked })} />
+                Offer a plain-language example
+              </label>
+            </details>
+          </section>
+        )} />
 
       <details className="fold">
         <summary>Pages and appearance</summary>
@@ -88,10 +90,8 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
         <summary>People, setup and data</summary>
       <h2>People</h2>
       <section className="card">
-        <p className="label">My person</p>
-        <p>{data.person.name} ({data.person.relation})</p>
-        <p className="label">My doctor for hard news</p>
-        <p>{data.doctor.name}, {data.doctor.role}</p>
+        <p className="label">My first contact</p>
+        <p>{data.careManager.name} · {data.careManager.role}</p>
       </section>
 
       <section className="card">

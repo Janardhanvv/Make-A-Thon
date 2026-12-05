@@ -1,5 +1,6 @@
 import PracticeCallbacks from './PracticeCallbacks.jsx'
 import { useState } from 'react'
+import { colorFor, orderGroups, useTopicColors, useTopicOrder } from '../topicColors.js'
 
 function PlanForm({ initial, onSave, onCancel }) {
   const [plan, setPlan] = useState(initial)
@@ -33,6 +34,8 @@ function PlanForm({ initial, onSave, onCancel }) {
 
 export default function CareTeam({ data, state, draft, setDraft, update, onPlan, onOpen }) {
   const m = data.careManager
+  const [colors] = useTopicColors()
+  const [order] = useTopicOrder()
   const [feedback, setFeedback] = useState('')
   const [filter, setFilter] = useState('')
   const matches = state.questions.filter(q =>
@@ -45,7 +48,7 @@ export default function CareTeam({ data, state, draft, setDraft, update, onPlan,
     <div>
       <h1 className="page-title">Your care team</h1>
       <section className="card hero">
-        <span className="eyebrow">Your point of contact</span>
+        <span className="eyebrow">Your first contact</span>
         <div className="person">
           <div className="avatar" aria-hidden="true">{m.name[0]}</div>
           <div><strong>{m.name}</strong><p className="sub">{m.role}</p></div>
@@ -58,6 +61,16 @@ export default function CareTeam({ data, state, draft, setDraft, update, onPlan,
       </section>
 
       <p role="status" className="ok-text">{feedback}</p>
+      <h2>Your care team by topic</h2>
+      <p className="muted">From your records.</p>
+      {orderGroups(data.groups, order).map(g => (
+        <section key={g.id} className="card topic-card team-topic" style={{ '--topic': colorFor(g, colors) }}>
+          <strong><span className="topic-dot" aria-hidden="true" />{g.label}</strong>
+          {g.careTeam.map(c => (
+            <div key={c.name} className="row-between team-row"><span>{c.name}</span><span className="muted">{c.role}</span></div>
+          ))}
+        </section>
+      ))}
       {state.plans.length > 0 && <h2>My follow-up plans</h2>}
       {state.plans.map(p => (
         <article key={p.id} className="card plan-entry">

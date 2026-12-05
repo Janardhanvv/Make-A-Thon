@@ -62,7 +62,6 @@ export default function PracticeCallbacks({ data, callbacks = {}, update, itemId
       <section aria-label="Practice callback">
         {entry ? <RequestStatus entry={entry} id={itemId} coordinator={false} update={update} /> :
           <button className="ghost" onClick={() => request(itemId)}>Request a practice callback</button>}
-        <p className="muted">On-device simulation. No one is contacted.</p>
       </section>
     )
   }

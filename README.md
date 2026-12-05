@@ -9,7 +9,7 @@ Routine updates and life-changing results shouldn't arrive the same way. Waypoin
 **Try it:** https://yvve77.github.io/Waypoin-/ 
 
 - **Onboarding**: topics from your care plan, suggested choices you can change or undo
-- **Home**: what needs you now, what is coming up, and what can wait
+- **Inbox**: grouped and color-coded by topic, never by good or bad
 - **Care team**: one point of contact, and the calls to expect
 - **Calendar**: upcoming tests, calls and follow-ups
 - **Search**: health topics from MedlinePlus
@@ -30,7 +30,7 @@ Open [the local app](http://localhost:5173/). A fresh checkout works without an 
 
 ## Try the patient workflow
 
-1. In **Home**, compare the routine X-ray with the covered spine MRI. On the MRI, select **Request a practice callback**. The patient can still open the report at any time.
+1. In **Inbox**, compare the routine X-ray with the covered spine MRI. On the MRI, select **Request a practice callback**. The patient can still open the report at any time.
 2. In **Care team**, select **Try coordinator view**. Choose a caller and a time window and acknowledge the request. Switch back to see the assignment as the patient. The coordinator can subsequently mark the demo call completed.
 3. On the upcoming thyroid ultrasound, select a different preference and choose **Simulate result arrival**. The earlier thyroid report keeps its own preference.
 4. Open a practice report and save a visit question. Add what you heard after the conversation, then find the notes again in **Care team**. Display choices, private plans, practice callbacks and visit notes survive reload in the same browser. Anyone using that browser profile can see them. Use fictional entries. **Settings → Reset demo** restores the demonstration.

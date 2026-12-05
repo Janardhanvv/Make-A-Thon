@@ -9,7 +9,7 @@ import Calendar from './calendar/Calendar.jsx'
 import Icon from './components/Icon.jsx'
 import Onboarding from './components/Onboarding.jsx'
 import Welcome from './components/Welcome.jsx'
-import { resetTopicColors } from './topicColors.js'
+import { resetTopicColors, resetTopicOrder } from './topicColors.js'
 import EpicSandbox from './epic/EpicSandbox.jsx'
 import { isEpicCallback } from './epic/sandbox.js'
 import { DEMO_KEY, changeDemo, createDemoState, practiceItem, readDemo } from './demoState.js'
@@ -145,6 +145,7 @@ export default function App() {
     try { window.localStorage.removeItem('waypoint-welcomed') } catch { /* ignore */ }
     setWelcomed(false)
     resetTopicColors()
+    resetTopicOrder()
     navigate('inbox')
   }
 
@@ -154,7 +155,7 @@ export default function App() {
       <div className={'phone theme-' + prefs.theme + ' text-' + prefs.textSize + ' density-' + prefs.density}>
         <header className="appbar">
           <span className="logo">Waypoin<span className="t">+</span></span>
-          <span className="demo-context">{epicOpen ? 'Epic sandbox' : 'Practice chart'}</span>
+          {epicOpen && <span className="demo-context">Epic sandbox</span>}
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
         <main ref={screen} className="screen">

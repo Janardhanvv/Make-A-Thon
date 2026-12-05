@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import PracticeCallbacks from './PracticeCallbacks.jsx'
 import { itemMode, practiceItem } from '../demoState.js'
+import { colorFor, orderGroups, useTopicColors, useTopicOrder } from '../topicColors.js'
 
 // Home answers one question first: what needs me now? Everything else waits
 // below. Sorting uses the item type and the patient's own choices, never report wording.
 export default function Inbox({ data, state, update, onOpen, onPlan }) {
+  const [colors] = useTopicColors()
+  const [order] = useTopicOrder()
+  // Items follow the topic order the patient set by dragging in onboarding or Settings
+  const ranked = orderGroups(data.groups, order).map(g => g.id)
   const inbox = data.inbox.map(item => practiceItem(state, item))
+    .sort((a, b) => ranked.indexOf(a.group) - ranked.indexOf(b.group))
   const hasOpenCallback = item => state.callbacks[item.id] && state.callbacks[item.id].stage !== 'completed'
   const needsYou = item => item.kind !== 'upcoming' && (
     item.kind === 'call' || hasOpenCallback(item) ||
@@ -14,10 +20,10 @@ export default function Inbox({ data, state, update, onOpen, onPlan }) {
   const needs = inbox.filter(needsYou)
   const upcoming = inbox.filter(item => item.kind === 'upcoming')
   const later = inbox.filter(item => item.kind !== 'upcoming' && !needsYou(item))
-  const topic = item => data.groups.find(group => group.id === item.group).label
+  const group = item => data.groups.find(g => g.id === item.group)
   const row = item => (
-    <div key={item.id}>
-      <p className="topic-line">{topic(item)}</p>
+    <div key={item.id} className="topic" style={{ '--topic': colorFor(group(item), colors) }}>
+      <p className="topic-line"><span className="topic-dot" aria-hidden="true" />{group(item).label}</p>
       <Item item={item} data={data} state={state} update={update} onOpen={() => onOpen(item.id)} onPlan={onPlan} />
     </div>
   )
@@ -51,7 +57,7 @@ export default function Inbox({ data, state, update, onOpen, onPlan }) {
 function Item({ item, data, state, update, onOpen, onPlan }) {
   const [choosing, setChoosing] = useState(false)
   const mode = itemMode(state, item)
-  const { person, careManager, modes } = data
+  const { careManager, modes } = data
   const override = state.itemModes[item.id]
   const change = choice => { update({ type: 'item-choice', id: item.id, mode: choice }); setChoosing(false) }
   const hasCallback = Boolean(state.callbacks[item.id])
@@ -113,9 +119,8 @@ function Item({ item, data, state, update, onOpen, onPlan }) {
 
   // Covered result: title, one status line, actions. Details live one tap away.
   const statusLine = {
-    hold: 'Covered until you’re ready',
-    together: 'Open with ' + person.name,
-    doctor: item.doctorCall ? item.doctorCall.split('·').pop().trim() + ' · doctor call' : 'Doctor tells you first',
+    hold: 'Waiting until you open it',
+    doctor: item.doctorCall ? 'Your care team calls · ' + item.doctorCall.split('·').pop().trim() : 'Your care team tells you first',
   }[mode]
 
   return (
@@ -126,11 +131,6 @@ function Item({ item, data, state, update, onOpen, onPlan }) {
       </div>
       <span className="status-pill">🔒 {statusLine}</span>
       <div className="actions">
-        {mode === 'together' && (
-          <button className="ghost small" onClick={() => onPlan(item, person.name, 'Arrange a time to read ' + item.title + ' together.')}>
-            Plan a time
-          </button>
-        )}
         <button className="ghost small" onClick={onOpen}>Open now</button>
       </div>
       {callback}

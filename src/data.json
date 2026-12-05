@@ -1,79 +1,100 @@
 {
   "_note": "Fictional practice chart. Sample records, people, conversations and plans are illustrative.",
   "patient": {
-    "name": "Alex"
-  },
-  "person": {
-    "name": "Jamie",
-    "relation": "support person"
-  },
-  "doctor": {
-    "name": "Dr. Patel",
-    "role": "Urology"
+    "name": "Camila"
   },
   "careManager": {
-    "name": "Maria Lopez, RN",
-    "role": "Your care coordinator",
+    "name": "Dr. Elena Rivera",
+    "role": "Primary care · your first contact",
     "phone": "(217) 555-0142",
-    "note": "I help organize appointments and questions across your care team."
+    "note": "Start with me for any question. I coordinate with your specialists and make sure someone calls you back."
   },
   "groups": [
     {
       "id": "kidney",
       "label": "Kidney & cancer care",
       "hint": "Urology, oncology, follow-up scans",
-      "color": "#6b8fc7"
+      "color": "#6b8fc7",
+      "careTeam": [
+        {
+          "name": "Dr. Patel",
+          "role": "Urology"
+        },
+        {
+          "name": "Dr. Okafor",
+          "role": "Oncology"
+        }
+      ]
     },
     {
       "id": "spine",
       "label": "Spine findings",
       "hint": "Spine imaging",
-      "color": "#4f9a94"
+      "color": "#4f9a94",
+      "careTeam": [
+        {
+          "name": "Dr. Shah",
+          "role": "Spine Institute"
+        },
+        {
+          "name": "Radiology team",
+          "role": "Imaging"
+        }
+      ]
     },
     {
       "id": "thyroid",
       "label": "Thyroid",
       "hint": "Thyroid ultrasound and follow-up",
-      "color": "#c99a4b"
+      "color": "#c99a4b",
+      "careTeam": [
+        {
+          "name": "Dr. Rivera",
+          "role": "Primary care"
+        },
+        {
+          "name": "Dr. Lin",
+          "role": "Endocrinology"
+        }
+      ]
     },
     {
       "id": "injury",
       "label": "Crash injuries",
       "hint": "Collarbone, stitches",
-      "color": "#8a9a5b"
-    },
-    {
-      "id": "admin",
-      "label": "Scheduling & billing",
-      "hint": "Appointments, insurance letters",
-      "color": "#8a94a3"
+      "color": "#8a9a5b",
+      "careTeam": [
+        {
+          "name": "Dr. Brooks",
+          "role": "Orthopedics"
+        },
+        {
+          "name": "Emergency Department",
+          "role": "Carle ER"
+        }
+      ]
     }
   ],
   "modes": [
     {
       "id": "show",
-      "label": "Show right away",
-      "short": "Right away"
+      "label": "Notify me immediately",
+      "short": "Immediately"
     },
     {
       "id": "hold",
-      "label": "Hold until I'm ready",
-      "short": "When I'm ready"
-    },
-    {
-      "id": "together",
-      "label": "Open with my person",
-      "short": "With my person"
+      "label": "Keep it until I open it",
+      "short": "Open manually"
     },
     {
       "id": "doctor",
-      "label": "Have my doctor tell me",
-      "short": "Doctor tells me"
+      "label": "My care team tells me first",
+      "short": "With care team"
     },
     {
       "id": "quiet",
-      "label": "Don't notify me, just keep it here",
-      "short": "Quiet"
+      "label": "Muted, no notifications",
+      "short": "Muted"
     }
   ],
   "settings": {
@@ -86,16 +107,12 @@
       "explain": true
     },
     "thyroid": {
-      "mode": "together",
+      "mode": "hold",
       "explain": true
     },
     "injury": {
       "mode": "show",
       "explain": true
-    },
-    "admin": {
-      "mode": "quiet",
-      "explain": false
     }
   },
   "inbox": [
@@ -144,21 +161,11 @@
     {
       "id": "call1",
       "kind": "call",
-      "group": "admin",
+      "group": "kidney",
       "title": "Missed call from radiology scheduling",
       "source": "Scheduling",
       "date": "Today, 2:15 PM",
       "reason": "To schedule your 6-month follow-up CT scan. No results to discuss."
-    },
-    {
-      "id": "letter",
-      "kind": "letter",
-      "group": "admin",
-      "title": "Insurance letter: claim update",
-      "source": "Billing",
-      "date": "Mon",
-      "original": "Your claim for the emergency visit on Aug 22 has been processed. See attached explanation of benefits.",
-      "plain": "Your insurer processed the claim. The explanation of benefits lists the details."
     },
     {
       "id": "thyroid-scan",
@@ -199,7 +206,7 @@
       "from": "(217) 555-0100"
     },
     {
-      "who": "Maria Lopez (Care coordinator)",
+      "who": "Dr. Rivera (Primary care)",
       "when": "This week",
       "why": "To book your 6-month CT. Scheduling only.",
       "from": "(217) 555-0142"

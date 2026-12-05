@@ -35,3 +35,37 @@ export function useTopicColors() {
   }
   return [saved, setColor]
 }
+
+// Topic order: set by dragging in onboarding or Settings, and used by the Inbox.
+const ORDER_KEY = 'waypoint-topic-order'
+const ORDER_EVENT = 'waypoint-topic-order'
+
+function readOrder() {
+  try { return JSON.parse(window.localStorage.getItem(ORDER_KEY)) || [] } catch { return [] }
+}
+
+export function orderGroups(groups, order) {
+  const rank = id => { const i = order.indexOf(id); return i === -1 ? order.length + groups.findIndex(g => g.id === id) : i }
+  return [...groups].sort((a, b) => rank(a.id) - rank(b.id))
+}
+
+export function resetTopicOrder() {
+  try { window.localStorage.removeItem(ORDER_KEY) } catch { /* storage unavailable */ }
+  window.dispatchEvent(new Event(ORDER_EVENT))
+}
+
+export function useTopicOrder() {
+  const [order, setOrderState] = useState(readOrder)
+  useEffect(() => {
+    const sync = () => setOrderState(readOrder())
+    window.addEventListener(ORDER_EVENT, sync)
+    window.addEventListener('storage', sync)
+    return () => { window.removeEventListener(ORDER_EVENT, sync); window.removeEventListener('storage', sync) }
+  }, [])
+  function setOrder(ids) {
+    try { window.localStorage.setItem(ORDER_KEY, JSON.stringify(ids)) } catch { /* keep in memory */ }
+    setOrderState(ids)
+    window.dispatchEvent(new Event(ORDER_EVENT))
+  }
+  return [order, setOrder]
+}
