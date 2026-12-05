@@ -1,6 +1,9 @@
 // Health topic search using the National Library of Medicine's MedlinePlus
 // web service: https://medlineplus.gov/about/developers/webservices/
-const ENDPOINT = '/medline/ws/query' // relayed by vite.config.js;
+// Address of the hosted relay (see relay/README.md). If emptied, search only
+// works with the local relay in vite.config.js.
+const RELAY_URL = 'https://waypoint-search.janardhanvasireddy.workers.dev/'
+const ENDPOINT = RELAY_URL || '/medline/ws/query'
 
 const ENTITIES = { lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', amp: '&' };
 
