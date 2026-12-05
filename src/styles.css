@@ -223,3 +223,11 @@ h2 { color: var(--muted); }
 .ghost.small, .primary.small { padding: 7px 14px; font-size: 13px; }
 .link.small { font-size: 13px; padding: 0; align-self: flex-start; }
 .empty { text-align: center; padding: 20px 0; }
+
+/* Topic colors: which topic, never good or bad */
+.topic-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--topic); margin-right: 8px; vertical-align: 0; flex: none; }
+.topic .card, .topic .callback-report-link, .ob-topic[style], .topic-card { box-shadow: inset 4px 0 0 var(--topic); }
+.topic .mode-chip { background: color-mix(in srgb, var(--topic) 16%, transparent); color: var(--ink); }
+.swatches { display: flex; gap: 8px; margin: 4px 0 2px; }
+.swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
+.swatch.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }

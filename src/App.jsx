@@ -8,6 +8,7 @@ import Search from './search/Search.jsx'
 import Calendar from './calendar/Calendar.jsx'
 import Icon from './components/Icon.jsx'
 import Onboarding from './components/Onboarding.jsx'
+import { resetTopicColors } from './topicColors.js'
 import EpicSandbox from './epic/EpicSandbox.jsx'
 import { isEpicCallback } from './epic/sandbox.js'
 import { DEMO_KEY, changeDemo, createDemoState, practiceItem, readDemo } from './demoState.js'
@@ -43,7 +44,10 @@ export default function App() {
     try { return window.localStorage.getItem('waypoint-onboarded') === 'yes' } catch { return false }
   })
 
+  const [redoing, setRedoing] = useState(false)
+
   function finishOnboarding(choices) {
+    setRedoing(false)
     for (const group of Object.keys(choices)) {
       if (choices[group].mode !== state.settings[group]?.mode) {
         update({ type: 'group-choice', group, patch: { mode: choices[group].mode } })
@@ -113,6 +117,7 @@ export default function App() {
     setPrefs(preferences())
     try { window.localStorage.removeItem('waypoint-onboarded') } catch { /* ignore */ }
     setOnboarded(false)
+    resetTopicColors()
     navigate('inbox')
   }
 
@@ -126,7 +131,7 @@ export default function App() {
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
         <main ref={screen} className="screen">
-          {!onboarded && !epicOpen ? <Onboarding data={data} settings={state.settings} onFinish={finishOnboarding} /> : epicOpen ? <EpicSandbox onClose={() => { setEpicOpen(false); navigate('settings') }} /> : (
+          {(!onboarded || redoing) && !epicOpen ? <Onboarding data={data} settings={state.settings} onFinish={finishOnboarding} onCancel={redoing ? () => setRedoing(false) : null} /> : epicOpen ? <EpicSandbox onClose={() => { setEpicOpen(false); navigate('settings') }} /> : (
             <>
               {warning && <p role="status" className="muted">{warning}</p>}
               {selected ? (
@@ -140,13 +145,13 @@ export default function App() {
                   {activeTab === 'calendar' && !draft && <Calendar data={data} state={state} />}
                   {activeTab === 'search' && !draft && <Search data={data} settings={state.settings} opened={state.opened} />}
                   {activeTab === 'settings' && !draft && <Settings data={data} settings={state.settings} update={update}
-                    prefs={prefs} setPrefs={setPrefs} onReset={resetDemo} onEpic={() => setEpicOpen(true)} />}
+                    prefs={prefs} setPrefs={setPrefs} onReset={resetDemo} onRedoSetup={() => setRedoing(true)} onEpic={() => setEpicOpen(true)} />}
                 </>
               )}
             </>
           )}
         </main>
-        {onboarded && !detail && !epicOpen && (
+        {onboarded && !redoing && !detail && !epicOpen && (
           <nav className="tabbar" aria-label="Main">
             {visible.map(({id}) => (
               <button key={id} className={activeTab === id ? 'on' : ''} aria-current={activeTab === id ? 'page' : undefined}

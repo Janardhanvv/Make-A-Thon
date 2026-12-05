@@ -1,39 +1,103 @@
 {
   "_note": "Fictional practice chart. Sample records, people, conversations and plans are illustrative.",
-  "patient": { "name": "Alex" },
-  "person": { "name": "Jamie", "relation": "support person" },
-  "doctor": { "name": "Dr. Patel", "role": "Urology" },
+  "patient": {
+    "name": "Alex"
+  },
+  "person": {
+    "name": "Jamie",
+    "relation": "support person"
+  },
+  "doctor": {
+    "name": "Dr. Patel",
+    "role": "Urology"
+  },
   "careManager": {
     "name": "Maria Lopez, RN",
     "role": "Your care coordinator",
     "phone": "(217) 555-0142",
     "note": "I help organize appointments and questions across your care team."
   },
-
   "groups": [
-    { "id": "kidney", "label": "Kidney & cancer care", "hint": "Urology, oncology, follow-up scans" },
-    { "id": "spine", "label": "Spine findings", "hint": "Spine imaging" },
-    { "id": "thyroid", "label": "Thyroid", "hint": "Thyroid ultrasound and follow-up" },
-    { "id": "injury", "label": "Crash injuries", "hint": "Collarbone, stitches" },
-    { "id": "admin", "label": "Scheduling & billing", "hint": "Appointments, insurance letters" }
+    {
+      "id": "kidney",
+      "label": "Kidney & cancer care",
+      "hint": "Urology, oncology, follow-up scans",
+      "color": "#6b8fc7"
+    },
+    {
+      "id": "spine",
+      "label": "Spine findings",
+      "hint": "Spine imaging",
+      "color": "#4f9a94"
+    },
+    {
+      "id": "thyroid",
+      "label": "Thyroid",
+      "hint": "Thyroid ultrasound and follow-up",
+      "color": "#c99a4b"
+    },
+    {
+      "id": "injury",
+      "label": "Crash injuries",
+      "hint": "Collarbone, stitches",
+      "color": "#8a9a5b"
+    },
+    {
+      "id": "admin",
+      "label": "Scheduling & billing",
+      "hint": "Appointments, insurance letters",
+      "color": "#8a94a3"
+    }
   ],
-
   "modes": [
-    { "id": "show", "label": "Show right away", "short": "Right away" },
-    { "id": "hold", "label": "Hold until I'm ready", "short": "When I'm ready" },
-    { "id": "together", "label": "Open with my person", "short": "With my person" },
-    { "id": "doctor", "label": "Have my doctor tell me", "short": "Doctor tells me" },
-    { "id": "quiet", "label": "Don't notify me, just keep it here", "short": "Quiet" }
+    {
+      "id": "show",
+      "label": "Show right away",
+      "short": "Right away"
+    },
+    {
+      "id": "hold",
+      "label": "Hold until I'm ready",
+      "short": "When I'm ready"
+    },
+    {
+      "id": "together",
+      "label": "Open with my person",
+      "short": "With my person"
+    },
+    {
+      "id": "doctor",
+      "label": "Have my doctor tell me",
+      "short": "Doctor tells me"
+    },
+    {
+      "id": "quiet",
+      "label": "Don't notify me, just keep it here",
+      "short": "Quiet"
+    }
   ],
-
   "settings": {
-    "kidney": { "mode": "doctor", "explain": false },
-    "spine": { "mode": "doctor", "explain": true },
-    "thyroid": { "mode": "together", "explain": true },
-    "injury": { "mode": "show", "explain": true },
-    "admin": { "mode": "quiet", "explain": false }
+    "kidney": {
+      "mode": "doctor",
+      "explain": false
+    },
+    "spine": {
+      "mode": "doctor",
+      "explain": true
+    },
+    "thyroid": {
+      "mode": "together",
+      "explain": true
+    },
+    "injury": {
+      "mode": "show",
+      "explain": true
+    },
+    "admin": {
+      "mode": "quiet",
+      "explain": false
+    }
   },
-
   "inbox": [
     {
       "id": "xray",
@@ -44,7 +108,9 @@
       "date": "Today, 9:12 AM",
       "original": "IMPRESSION: Healing right mid-clavicle fracture with interval callus formation. Alignment unchanged.",
       "plain": "Your collarbone is healing as expected. New bone is forming around the break, and it hasn't shifted.",
-      "ask": ["When can I return to my usual activities?"]
+      "ask": [
+        "When can I return to my usual activities?"
+      ]
     },
     {
       "id": "mri",
@@ -55,7 +121,10 @@
       "date": "Today, 8:40 AM",
       "original": "IMPRESSION: Lesions at T9 and L2 with imaging features of typical vertebral hemangiomas. No evidence of osseous metastatic disease.",
       "plain": "The spots on your spine are hemangiomas, a common and harmless kind of growth. The scan shows no sign that cancer has spread to your bones.",
-      "ask": ["Do these spots need any follow-up?", "Does this change my surgery plan?"]
+      "ask": [
+        "Do these spots need any follow-up?",
+        "Does this change my surgery plan?"
+      ]
     },
     {
       "id": "path",
@@ -66,7 +135,10 @@
       "date": "Yesterday",
       "original": "Surgical pathology: The kidney specimen contains a renal cell carcinoma. The examined surgical margins are negative.",
       "plain": "The sample contains kidney cancer. The pathologist did not see cancer cells at the examined edges of the removed tissue.",
-      "ask": ["What does my follow-up schedule look like?", "What does this report not tell us?"],
+      "ask": [
+        "What does my follow-up schedule look like?",
+        "What does this report not tell us?"
+      ],
       "doctorCall": "Example call time on file · Tue, Dec 8 at 4:00 PM"
     },
     {
@@ -97,7 +169,9 @@
       "date": "Oct 8",
       "original": "A small thyroid nodule is present. A comparison ultrasound is planned.",
       "plain": "The scan shows a small lump in the thyroid. Another ultrasound is planned to compare its appearance.",
-      "ask": ["What will the next scan help us understand?"]
+      "ask": [
+        "What will the next scan help us understand?"
+      ]
     },
     {
       "id": "thyroid-order",
@@ -111,13 +185,24 @@
         "date": "Dec 12",
         "original": "The previously described thyroid nodule is unchanged in size compared with the Oct 8 study.",
         "plain": "The lump measures the same size as on the earlier ultrasound.",
-        "ask": ["When should we review these results together?"]
+        "ask": [
+          "When should we review these results together?"
+        ]
       }
     }
   ],
-
   "expectedCalls": [
-    { "who": "Dr. Patel (Urology)", "when": "Tue, Dec 8 · 4:00 PM", "why": "To go over your pathology report with you.", "from": "(217) 555-0100" },
-    { "who": "Maria Lopez (Care coordinator)", "when": "This week", "why": "To book your 6-month CT. Scheduling only.", "from": "(217) 555-0142" }
+    {
+      "who": "Dr. Patel (Urology)",
+      "when": "Tue, Dec 8 · 4:00 PM",
+      "why": "To go over your pathology report with you.",
+      "from": "(217) 555-0100"
+    },
+    {
+      "who": "Maria Lopez (Care coordinator)",
+      "when": "This week",
+      "why": "To book your 6-month CT. Scheduling only.",
+      "from": "(217) 555-0142"
+    }
   ]
 }

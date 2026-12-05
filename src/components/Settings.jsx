@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { PAGES } from '../preferences.js'
 import Icon from './Icon.jsx'
+import { SWATCHES, colorFor, useTopicColors } from '../topicColors.js'
 
 // Settings: the patient shapes both how news reaches them and how the app itself looks.
-export default function Settings({ data, settings, update, prefs, setPrefs, onReset, onEpic }) {
+export default function Settings({ data, settings, update, prefs, setPrefs, onReset, onEpic, onRedoSetup }) {
+  const [colors, setColor] = useTopicColors()
   const [resetting, setResetting] = useState(false)
   const change = (group, patch) => update({ type: 'group-choice', group, patch })
   const setPref = patch => setPrefs(p => ({ ...p, ...patch }))
@@ -26,18 +28,30 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
         <button className="ghost" onClick={onEpic}>Open Epic sandbox</button>
       </section>
 
+      <section className="card">
+        <strong>Setup questions</strong>
+        <p className="muted">Go through the first-day questions again. Your current choices are kept until you save.</p>
+        <button className="ghost" onClick={onRedoSetup}>Redo setup</button>
+      </section>
+
       <h2>How news reaches me</h2>
       <p className="muted">Choose how to open each topic. You can also choose separately for an upcoming test.</p>
       {data.groups.map(g => (
-        <section key={g.id} className="card">
+        <section key={g.id} className="card topic-card" style={{ '--topic': colorFor(g, colors) }}>
           <div className="row-between">
-            <strong>{g.label}</strong>
+            <strong><span className="topic-dot" aria-hidden="true" />{g.label}</strong>
           </div>
           <p className="muted">{g.hint}</p>
           <div className="chips" role="group" aria-label={'Usual choice for ' + g.label}>
             {data.modes.map(m => (
               <button key={m.id} className={`chip ${settings[g.id].mode === m.id ? 'on' : ''}`}
                 aria-pressed={settings[g.id].mode === m.id} onClick={() => change(g.id, { mode: m.id })}>{m.short}</button>
+            ))}
+          </div>
+          <div className="swatches" role="group" aria-label={'Color for ' + g.label}>
+            {SWATCHES.map(c => (
+              <button key={c} className={'swatch ' + (colorFor(g, colors) === c ? 'on' : '')} style={{ background: c }}
+                aria-label={'Use this color'} aria-pressed={colorFor(g, colors) === c} onClick={() => setColor(g.id, c)} />
             ))}
           </div>
           <label className="toggle">
