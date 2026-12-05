@@ -1,11 +1,11 @@
 {
-  "name": "Waypoint",
-  "short_name": "Waypoint",
+  "name": "Waypoin+",
+  "short_name": "Waypoin+",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8fa",
-  "theme_color": "#2f6f6a",
+  "background_color": "#f1f5f9",
+  "theme_color": "#46627f",
   "icons": [
     { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
