@@ -7,8 +7,15 @@ export default function Inbox({ data, settings, opened, status, onOpen, setStatu
 
   return (
     <div>
-      <p className="hello">Hi {data.patient.name}</p>
+      <p className="hello">Good to see you, {data.patient.name}</p>
       <h1 className="page-title">Your inbox</h1>
+
+      {/* A calm summary first, so nothing arrives as a surprise */}
+      <div className="summary">
+        <div><b>{inbox.filter(i => i.kind === 'result' && !opened[i.id] && !['show', 'quiet'].includes(settings[i.group].mode)).length}</b><span>waiting for you</span></div>
+        <div><b>{data.expectedCalls.length}</b><span>calls to expect</span></div>
+        <div><b>{inbox.filter(i => i.kind === 'upcoming').length}</b><span>coming up</span></div>
+      </div>
 
       {groups.map(g => {
         const items = inbox.filter(i => i.group === g.id)
