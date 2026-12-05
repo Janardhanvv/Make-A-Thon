@@ -1,97 +1,143 @@
-import { useEffect, useState } from 'react'
-import initial from './data.json'
+import { useEffect, useRef, useState } from 'react'
+import data from './data.json'
 import Inbox from './components/Inbox.jsx'
 import ItemDetail from './components/ItemDetail.jsx'
 import CareTeam from './components/CareTeam.jsx'
 import Settings from './components/Settings.jsx'
 import Search from './search/Search.jsx'
 import Icon from './components/Icon.jsx'
+import EpicSandbox from './epic/EpicSandbox.jsx'
+import { isEpicCallback } from './epic/sandbox.js'
+import { DEMO_KEY, changeDemo, createDemoState, practiceItem, readDemo } from './demoState.js'
+import './components/handoff.css'
+import { PAGES, PREFS_KEY, preferences } from './preferences.js'
 
-// Every page the app can show. Patients choose which ones appear and in what order.
-export const PAGES = {
-  inbox: { label: 'Inbox', icon: 'inbox' },
-  team: { label: 'Care team', icon: 'team' },
-  search: { label: 'Search', icon: 'search' },
-  settings: { label: 'Settings', icon: 'settings', locked: true },
+function loadPrefs() {
+  try { return preferences(JSON.parse(window.localStorage.getItem(PREFS_KEY))) }
+  catch { return preferences() }
 }
 
-const DEFAULT_PREFS = {
-  pages: [
-    { id: 'inbox', on: true },
-    { id: 'team', on: true },
-    { id: 'search', on: true },
-    { id: 'settings', on: true },
-  ],
-  theme: 'calm',      // calm | warm | night
-  textSize: 'normal', // normal | large
-  density: 'cozy',    // cozy | compact
-}
-
-// Light, per-browser memory so choices survive a refresh. Safe if storage is blocked.
-function load() {
-  try { return JSON.parse(localStorage.getItem('waypoint-prefs')) || DEFAULT_PREFS } catch { return DEFAULT_PREFS }
+function loadPractice() {
+  try {
+    return { state: readDemo(data, window.localStorage), warning: '' }
+  } catch {
+    return { state: createDemoState(data), warning: 'Saved practice data could not be loaded.' }
+  }
 }
 
 export default function App() {
-  const [settings, setSettings] = useState(initial.settings)
-  const [prefs, setPrefs] = useState(load)
-  const [opened, setOpened] = useState({})
-  const [status, setStatus] = useState({})
+  const [prefs, setPrefs] = useState(loadPrefs)
+  const visible = prefs.pages.filter(page => page.on)
+  const [tab, setTab] = useState(() => visible[0].id)
+  const activeTab = visible.some(page => page.id === tab) ? tab : visible[0].id
   const [detail, setDetail] = useState(null)
-  const visible = prefs.pages.filter(p => p.on)
-  const [tab, setTab] = useState(visible[0].id)
+  const [draft, setDraft] = useState(null)
+  const [epicOpen, setEpicOpen] = useState(() => isEpicCallback(window.location.search))
+  const [practice, setPractice] = useState(loadPractice)
+  const current = useRef(practice.state)
+  const { state, warning } = practice
+  const screen = useRef(null)
 
   useEffect(() => {
-    try { localStorage.setItem('waypoint-prefs', JSON.stringify(prefs)) } catch { /* storage unavailable */ }
+    try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)) } catch { /* Use the in-memory choices. */ }
   }, [prefs])
 
-  // If the current page gets hidden in Settings, fall back to the first visible one
-  useEffect(() => { if (!visible.some(p => p.id === tab)) setTab(visible[0].id) }, [prefs])
+  useEffect(() => {
+    function sync(event) {
+      if (event.key === PREFS_KEY || event.key === null) setPrefs(loadPrefs())
+      if (event.key !== DEMO_KEY && event.key !== null) return
+      const next = loadPractice()
+      current.current = next.state
+      setPractice(next)
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
 
-  const data = initial
-  const open = id => { setOpened(o => ({ ...o, [id]: true })); setDetail(id) }
-  const chooseFor = (groupId, mode) => setSettings(s => ({ ...s, [groupId]: { ...s[groupId], mode } }))
-  const resetDemo = () => { setPrefs(DEFAULT_PREFS); setSettings(initial.settings); setOpened({}); setStatus({}); setTab('inbox') }
+  useEffect(() => {
+    if (screen.current) screen.current.scrollTop = 0
+  }, [activeTab, detail, epicOpen, draft?.id])
 
-  const item = detail && data.inbox.find(i => i.id === detail)
+  function update(action) {
+    let base = current.current
+    // Read the latest successful save before applying an edit from this tab.
+    if (!warning) {
+      try { base = readDemo(data, window.localStorage) } catch { /* Keep the in-memory copy. */ }
+    }
+    const next = changeDemo(base, action, data)
+    let saveWarning = ''
+    try {
+      if (action.type === 'reset') window.localStorage.removeItem(DEMO_KEY)
+      else window.localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+    } catch {
+      saveWarning = 'Browser storage is unavailable. Changes last only in this tab.'
+    }
+    current.current = next
+    setPractice({ state: next, warning: saveWarning })
+  }
 
+  function openItem(id) {
+    update({ type: 'open', id })
+    setDetail(id)
+  }
+
+  function preparePlan(item, who, why) {
+    const id = item ? item.id + '-' + who : 'coordinator'
+    setDraft(state.plans.find(p => p.id === id) || { id, who, why, when: '', done: false })
+    if (visible.some(page => page.id === 'team')) setTab('team')
+  }
+
+  function navigate(nextTab) {
+    setDraft(null)
+    setDetail(null)
+    setTab(nextTab)
+  }
+
+  function resetDemo() {
+    update({ type: 'reset', fresh: createDemoState(data) })
+    setPrefs(preferences())
+    navigate('inbox')
+  }
+
+  const selected = data.inbox.find(item => item.id === detail)
   return (
     <div className="stage">
-      <div className={`phone theme-${prefs.theme} text-${prefs.textSize} density-${prefs.density}`}>
+      <div className={'phone theme-' + prefs.theme + ' text-' + prefs.textSize + ' density-' + prefs.density}>
         <header className="appbar">
           <span className="logo">Waypoin<span className="t">t</span></span>
+          <span className="demo-context">{epicOpen ? 'Epic sandbox' : 'Practice chart'}</span>
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
-
-        {item ? (
-          <ItemDetail item={item} explain={settings[item.group].explain} onBack={() => setDetail(null)} />
-        ) : (
-          <main className="screen" key={tab}>
-            {tab === 'inbox' && (
-              <Inbox data={data} settings={settings} opened={opened} status={status}
-                onOpen={open} setStatus={setStatus} onChoose={chooseFor} />
-            )}
-            {tab === 'team' && <CareTeam data={data} />}
-            {tab === 'search' && <Search />}
-            {tab === 'settings' && (
-              <Settings data={data} settings={settings} setSettings={setSettings}
-                prefs={prefs} setPrefs={setPrefs} onReset={resetDemo} />
-            )}
-          </main>
-        )}
-
-        {!item && (
-          <nav className="tabbar">
-            {visible.map(p => (
-              <button key={p.id} className={tab === p.id ? 'on' : ''} onClick={() => setTab(p.id)}>
-                <Icon name={PAGES[p.id].icon} />
-                <span>{PAGES[p.id].label}</span>
-              </button>
+        <main ref={screen} className="screen">
+          {epicOpen ? <EpicSandbox onClose={() => { setEpicOpen(false); navigate('settings') }} /> : (
+            <>
+              {warning && <p role="status" className="muted">{warning}</p>}
+              {selected ? (
+                <ItemDetail item={practiceItem(state, selected)} explain={state.settings[selected.group].explain}
+                  questions={state.questions} update={update} onBack={() => setDetail(null)} />
+              ) : (
+                <>
+                  {activeTab === 'inbox' && !draft && <Inbox data={data} state={state} update={update} onOpen={openItem} onPlan={preparePlan} />}
+                  {(activeTab === 'team' || draft) && <CareTeam data={data} state={state} draft={draft} setDraft={setDraft}
+                    update={update} onPlan={preparePlan} onOpen={openItem} />}
+                  {activeTab === 'search' && !draft && <Search />}
+                  {activeTab === 'settings' && !draft && <Settings data={data} settings={state.settings} update={update}
+                    prefs={prefs} setPrefs={setPrefs} onReset={resetDemo} onEpic={() => setEpicOpen(true)} />}
+                </>
+              )}
+            </>
+          )}
+        </main>
+        {!detail && !epicOpen && (
+          <nav className="tabbar" aria-label="Main">
+            {visible.map(({id}) => (
+              <button key={id} className={activeTab === id ? 'on' : ''} aria-current={activeTab === id ? 'page' : undefined}
+                onClick={() => navigate(id)}><Icon name={PAGES[id].icon} /><span>{PAGES[id].label}</span></button>
             ))}
           </nav>
         )}
       </div>
-      <p className="disclaimer">Prototype with mock data. Not medical advice.</p>
+      <p className="disclaimer">Make-a-thon demonstration. Use fictional information only.</p>
     </div>
   )
 }

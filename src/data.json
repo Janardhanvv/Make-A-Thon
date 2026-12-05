@@ -1,13 +1,13 @@
 {
-  "_note": "MOCK DATA based on Patient #4's story. Names of clinicians are fictional. Medical students: please check every 'plain' explanation.",
-  "patient": { "name": "Ned" },
-  "person": { "name": "Anne", "relation": "wife" },
+  "_note": "Fictional practice chart. Sample records, people, conversations and plans are illustrative.",
+  "patient": { "name": "Alex" },
+  "person": { "name": "Jamie", "relation": "support person" },
   "doctor": { "name": "Dr. Patel", "role": "Urology" },
   "careManager": {
     "name": "Maria Lopez, RN",
     "role": "Your care coordinator",
     "phone": "(217) 555-0142",
-    "note": "I'm your one point of contact. All scheduling calls come from me, and I'll always tell you ahead of time who will call and why."
+    "note": "I help organize appointments and questions across your care team."
   },
 
   "groups": [
@@ -28,8 +28,8 @@
 
   "settings": {
     "kidney": { "mode": "doctor", "explain": false },
-    "spine": { "mode": "together", "explain": true },
-    "thyroid": { "mode": "hold", "explain": true },
+    "spine": { "mode": "doctor", "explain": true },
+    "thyroid": { "mode": "together", "explain": true },
     "injury": { "mode": "show", "explain": true },
     "admin": { "mode": "quiet", "explain": false }
   },
@@ -44,7 +44,7 @@
       "date": "Today, 9:12 AM",
       "original": "IMPRESSION: Healing right mid-clavicle fracture with interval callus formation. Alignment unchanged.",
       "plain": "Your collarbone is healing as expected. New bone is forming around the break, and it hasn't shifted.",
-      "ask": ["When can I go back to full training on the bike?"]
+      "ask": ["When can I return to my usual activities?"]
     },
     {
       "id": "mri",
@@ -64,16 +64,16 @@
       "title": "Pathology: right kidney",
       "source": "Pathology",
       "date": "Yesterday",
-      "original": "Right radical nephrectomy. Clear cell renal cell carcinoma, ISUP grade 2, 4.1 cm, confined to kidney. Margins negative. pT1b.",
-      "plain": "The tumor was removed completely with your kidney, and it had not grown outside the kidney. This confirms an early (stage 1) cancer.",
+      "original": "Surgical pathology: The kidney specimen contains a renal cell carcinoma. The examined surgical margins are negative.",
+      "plain": "The sample contains kidney cancer. The pathologist did not see cancer cells at the examined edges of the removed tissue.",
       "ask": ["What does my follow-up schedule look like?", "What does this report not tell us?"],
-      "doctorCall": "Dr. Patel will call you Tue, Dec 8 at 4:00 PM"
+      "doctorCall": "Example call time on file · Tue, Dec 8 at 4:00 PM"
     },
     {
       "id": "call1",
       "kind": "call",
       "group": "admin",
-      "title": "Missed call from Carle Radiology",
+      "title": "Missed call from radiology scheduling",
       "source": "Scheduling",
       "date": "Today, 2:15 PM",
       "reason": "To schedule your 6-month follow-up CT scan. No results to discuss."
@@ -86,7 +86,18 @@
       "source": "Billing",
       "date": "Mon",
       "original": "Your claim for the emergency visit on Aug 22 has been processed. See attached explanation of benefits.",
-      "plain": "Your insurance processed the ER visit claim. Nothing is due right now."
+      "plain": "Your insurer processed the claim. The explanation of benefits lists the details."
+    },
+    {
+      "id": "thyroid-scan",
+      "kind": "result",
+      "group": "thyroid",
+      "title": "Earlier thyroid ultrasound",
+      "source": "Imaging center",
+      "date": "Oct 8",
+      "original": "A small thyroid nodule is present. A comparison ultrasound is planned.",
+      "plain": "The scan shows a small lump in the thyroid. Another ultrasound is planned to compare its appearance.",
+      "ask": ["What will the next scan help us understand?"]
     },
     {
       "id": "thyroid-order",
@@ -95,7 +106,13 @@
       "title": "Thyroid ultrasound",
       "source": "Ordered by primary care",
       "date": "Scheduled Dec 12",
-      "reason": "Checking the nodule seen on your CT."
+      "reason": "Checking the nodule seen on your earlier scan.",
+      "sampleResult": {
+        "date": "Dec 12",
+        "original": "The previously described thyroid nodule is unchanged in size compared with the Oct 8 study.",
+        "plain": "The lump measures the same size as on the earlier ultrasound.",
+        "ask": ["When should we review these results together?"]
+      }
     }
   ],
 
