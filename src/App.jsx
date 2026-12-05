@@ -22,14 +22,14 @@ const DEFAULT_PREFS = {
     { id: 'search', on: true },
     { id: 'settings', on: true },
   ],
-  theme: 'calm',      // calm | warm | night
+  theme: 'blue',      // blue | sage | night
   textSize: 'normal', // normal | large
   density: 'cozy',    // cozy | compact
 }
 
 // Light, per-browser memory so choices survive a refresh. Safe if storage is blocked.
 function load() {
-  try { return JSON.parse(localStorage.getItem('waypoint-prefs')) || DEFAULT_PREFS } catch { return DEFAULT_PREFS }
+  try { return JSON.parse(localStorage.getItem('waypoint-prefs-v2')) || DEFAULT_PREFS } catch { return DEFAULT_PREFS }
 }
 
 export default function App() {
@@ -42,7 +42,7 @@ export default function App() {
   const [tab, setTab] = useState(visible[0].id)
 
   useEffect(() => {
-    try { localStorage.setItem('waypoint-prefs', JSON.stringify(prefs)) } catch { /* storage unavailable */ }
+    try { localStorage.setItem('waypoint-prefs-v2', JSON.stringify(prefs)) } catch { /* storage unavailable */ }
   }, [prefs])
 
   // If the current page gets hidden in Settings, fall back to the first visible one
@@ -59,7 +59,7 @@ export default function App() {
     <div className="stage">
       <div className={`phone theme-${prefs.theme} text-${prefs.textSize} density-${prefs.density}`}>
         <header className="appbar">
-          <span className="logo">Waypoin<span className="t">t</span></span>
+          <span className="logo">Waypoin<span className="t">+</span></span>
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
 

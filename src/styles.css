@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 /* Change these 5 colors to restyle the whole app */
 :root {
   --bg: #eef1f4;
@@ -110,22 +110,23 @@ ul { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
 /* ===== Visual refresh ===== */
 
 .phone {
-  --bg: #f4f1ec; --surface: #fffdf9; --ink: #1f2a2e; --muted: #6b7478; --line: #e6e0d7;
-  --accent: #2f6f6a; --accent-soft: #e3efec; --hero: #2f6f6a; --hero-ink: #ffffff;
-  font-family: Inter, -apple-system, 'Segoe UI', sans-serif; color: var(--ink);
+  --bg: #f1f5f9; --surface: #ffffff; --ink: #1e2b3a; --muted: #66788b; --line: #dfe6ee;
+  --accent: #46627f; --accent-soft: #dfe8f1; --hero: #46627f; --hero-ink: #ffffff;
+  font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif; color: var(--ink);
   background: var(--bg); font-size: 15px;
 }
-.phone.theme-warm { --bg: #f7efe6; --surface: #fffaf4; --line: #ecdccb; --accent: #b0573a; --accent-soft: #f6e3d8; --hero: #b0573a; }
-.phone.theme-night { --bg: #141a1d; --surface: #1d2529; --ink: #e8ecec; --muted: #9aa5a8; --line: #2b363b; --accent: #7cc4b8; --accent-soft: #23353a; --hero: #23403d; }
+.phone.theme-sage { --bg: #f5f4ef; --surface: #ffffff; --ink: #26302b; --muted: #6e7a73; --line: #e3e5dd; --accent: #5e7d6e; --accent-soft: #e7ece6; --hero: #5e7d6e; }
+.phone.theme-night { --bg: #131a22; --surface: #1c2530; --ink: #e6ecf2; --muted: #9aa8b6; --line: #2a3644; --accent: #9db8d6; --accent-soft: #253447; --hero: #2c4360; }
 .phone.text-large { font-size: 17.5px; }
 .phone.text-large h1 { font-size: 27px; }
 
 .appbar { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px 4px; background: var(--bg); }
-.logo { font-family: Fraunces, Georgia, serif; font-size: 22px; letter-spacing: -.01em; }
+.logo { font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.logo .t { color: var(--accent); font-weight: 600; }
 .date { font-size: 12px; color: var(--muted); }
 .screen { padding: 8px 18px 28px; animation: rise .25s ease; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
-.page-title { font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+.page-title { font-size: 25px; font-weight: 600; letter-spacing: -.01em; }
 h2 { color: var(--muted); }
 .hello, .muted { color: var(--muted); }
 
@@ -138,7 +139,8 @@ h2 { color: var(--muted); }
 
 .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 4px; }
 .summary div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; }
-.summary b { font-family: Fraunces, Georgia, serif; font-size: 24px; color: var(--accent); }
+.summary b { font-size: 22px; font-weight: 600; color: var(--accent); }
+.summary div { background: var(--accent-soft); border: 0; }
 .summary span { font-size: 12px; color: var(--muted); }
 
 .primary { background: var(--accent); color: #fff; border-radius: 12px; }
@@ -172,3 +174,6 @@ h2 { color: var(--muted); }
 .segmented button { border: 0; background: none; padding: 6px 11px; border-radius: 8px; color: var(--muted); font-size: 13px; }
 .segmented button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .phone select, .phone input[type=search] { background: var(--surface); color: var(--ink); border-color: var(--line); }
+
+.primary, .ghost { border-radius: 999px; }
+.card { border-radius: 16px; }

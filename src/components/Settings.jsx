@@ -61,7 +61,7 @@ export default function Settings({ data, settings, setSettings, prefs, setPrefs,
       <h2>Look and feel</h2>
       <section className="card">
         <Picker label="Color" value={prefs.theme} onChange={v => setPref({ theme: v })}
-          options={[['calm', 'Calm'], ['warm', 'Warm'], ['night', 'Night']]} />
+          options={[['blue', 'Blue'], ['sage', 'Sage'], ['night', 'Night']]} />
         <Picker label="Text size" value={prefs.textSize} onChange={v => setPref({ textSize: v })}
           options={[['normal', 'Standard'], ['large', 'Larger']]} />
         <Picker label="Layout" value={prefs.density} onChange={v => setPref({ density: v })}
