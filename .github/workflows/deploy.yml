@@ -19,7 +19,11 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
+      - run: npm test
       - run: npm run build
+        env:
+          VITE_EPIC_CLIENT_ID: ${{ vars.VITE_EPIC_CLIENT_ID }}
+          VITE_EPIC_REDIRECT_URI: ${{ vars.VITE_EPIC_REDIRECT_URI }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
