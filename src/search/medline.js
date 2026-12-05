@@ -55,10 +55,21 @@ export function parseResults(xml) {
   return results;
 }
 
+// MedlinePlus proposes a spelling when it thinks the words were mistyped.
+export function parseSuggestion(xml) {
+  const found = xml.match(/<spellingCorrection>([^<]*)<\/spellingCorrection>/);
+  return found ? decode(found[1]).trim() : '';
+}
+
 export async function search(term) {
   const url = `${ENDPOINT}?${new URLSearchParams({ db: 'healthTopics', term, retmax: '5' })}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`MedlinePlus returned ${response.status}`);
-  const results = parseResults(await response.text()).map((result) => describe(result, term));
-  return byRelevance(results, term);
+  const xml = await response.text();
+  const results = parseResults(xml).map((result) => describe(result, term));
+  const suggestion = parseSuggestion(xml);
+  return {
+    results: byRelevance(results, term),
+    suggestion: suggestion.toLowerCase() === term.toLowerCase() ? '' : suggestion,
+  };
 }

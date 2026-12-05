@@ -17,20 +17,33 @@ export default function Search({ data, settings, opened }) {
   const [results, setResults] = useState([])
   const [status, setStatus] = useState('')
   const [searched, setSearched] = useState('')
+  const [suggestion, setSuggestion] = useState('')
   const latest = useRef(0)
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault()
-    if (!term.trim()) return
+    if (term.trim()) run(term.trim())
+  }
+
+  // The patient decides: a suggested spelling is only searched if they tap it.
+  function acceptSuggestion() {
+    setTerm(suggestion)
+    run(suggestion)
+  }
+
+  async function run(words) {
     const request = ++latest.current
     setResults([])
-    setSearched(term.trim())
+    setSuggestion('')
+    setSearched(words)
     setStatus('Searching…')
     try {
-      const found = await search(term.trim())
+      const { results: found, suggestion: spelling } = await search(words)
       if (request !== latest.current) return // a newer search replaced this one
       setResults(found)
-      setStatus(found.length ? '' : 'Nothing found. Try a different word.')
+      setSuggestion(spelling)
+      const nothing = spelling ? 'Nothing found for that spelling.' : 'Nothing found. Try a different word.'
+      setStatus(found.length ? '' : nothing)
     } catch {
       if (request === latest.current) setStatus('Health information is unavailable right now. Try again.')
     }
@@ -59,6 +72,12 @@ export default function Search({ data, settings, opened }) {
         Sort using my app information (stays on this device)
       </label>
       <p className="muted" role="status">{status}</p>
+      {suggestion && (
+        <p className="search-suggestion">
+          Did you mean{' '}
+          <button type="button" className="search-fix" onClick={acceptSuggestion}>{suggestion}</button>?
+        </p>
+      )}
       {shown.map(r => <ResultCard key={r.url} result={r} />)}
       {searched && (
         <div className="card">
