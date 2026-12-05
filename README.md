@@ -2,6 +2,21 @@
 
 A patient can read a routine update immediately, leave a sensitive report covered for a conversation, and see who has taken responsibility for the next call. The practice chart uses fictional records. The optional Epic connection uses a sandbox test patient.
 
+**Patients choose how each piece of medical news reaches them.**
+
+Routine updates and life-changing results shouldn't arrive the same way. Waypoin+ lets patients decide, topic by topic, whether a result shows right away, waits until they're ready, opens with someone they trust, or comes from their doctor first.
+
+**Try it:** https://yvve77.github.io/Waypoin-/ 
+
+- **Onboarding**: topics from your care plan, suggested choices you can change or undo
+- **Inbox**: grouped and color-coded by topic, never by good or bad
+- **Care team**: one point of contact, and the calls to expect
+- **Calendar**: upcoming tests, calls and follow-ups
+- **Search**: health topics from MedlinePlus
+- **Epic sandbox**: read-only FHIR connection to Epic test records
+
+Built at the 2026 Carle Illinois Patient-Centered Health Make-A-Thon. All data is fictional.
+
 ## Run locally
 
 Use Node 20 or later. From this repository run:
