@@ -5,6 +5,7 @@ import ItemDetail from './components/ItemDetail.jsx'
 import CareTeam from './components/CareTeam.jsx'
 import Settings from './components/Settings.jsx'
 import Search from './search/Search.jsx'
+import Calendar from './calendar/Calendar.jsx'
 import Icon from './components/Icon.jsx'
 import Onboarding from './components/Onboarding.jsx'
 import EpicSandbox from './epic/EpicSandbox.jsx'
@@ -136,6 +137,7 @@ export default function App() {
                   {activeTab === 'inbox' && !draft && <Inbox data={data} state={state} update={update} onOpen={openItem} onPlan={preparePlan} />}
                   {(activeTab === 'team' || draft) && <CareTeam data={data} state={state} draft={draft} setDraft={setDraft}
                     update={update} onPlan={preparePlan} onOpen={openItem} />}
+                  {activeTab === 'calendar' && !draft && <Calendar data={data} state={state} />}
                   {activeTab === 'search' && !draft && <Search data={data} settings={state.settings} opened={state.opened} />}
                   {activeTab === 'settings' && !draft && <Settings data={data} settings={state.settings} update={update}
                     prefs={prefs} setPrefs={setPrefs} onReset={resetDemo} onEpic={() => setEpicOpen(true)} />}

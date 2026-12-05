@@ -13,6 +13,7 @@ export function readPreferences(storage) {
 export const PAGES = {
   inbox: { label: 'Inbox', icon: 'inbox' },
   team: { label: 'Care team', icon: 'team' },
+  calendar: { label: 'Calendar', icon: 'calendar' },
   search: { label: 'Search', icon: 'search' },
   settings: { label: 'Settings', icon: 'settings', locked: true },
 }
