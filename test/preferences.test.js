@@ -6,7 +6,7 @@ test('existing page order, hidden pages and appearance survive an upgrade', () =
   const saved = {
     pages: [
       { id: 'search', on: true }, { id: 'settings', on: true },
-      { id: 'team', on: false }, { id: 'inbox', on: false },
+      { id: 'team', on: false }, { id: 'inbox', on: false }, { id: 'calendar', on: false },
     ],
     theme: 'night', density: 'compact', textSize: 'large',
   }
@@ -17,9 +17,9 @@ test('existing page order, hidden pages and appearance survive an upgrade', () =
 test('a missing or damaged page list keeps settings reachable and restores current pages', () => {
   const saved = { pages: [null, { id: 'unknown' }, { id: 'settings', on: false }, { id: 'settings', on: true }], theme: 'invalid' }
   const clean = preferences(saved)
-  assert.deepEqual(clean.pages, ['settings', 'inbox', 'team', 'search'].map(id => ({ id, on: true })))
+  assert.deepEqual(clean.pages, ['settings', 'inbox', 'team', 'calendar', 'search'].map(id => ({ id, on: true })))
   assert.equal(clean.theme, 'blue')
-  assert.deepEqual(preferences().pages.map(p => p.id), ['inbox', 'team', 'search', 'settings'])
+  assert.deepEqual(preferences().pages.map(p => p.id), ['inbox', 'team', 'calendar', 'search', 'settings'])
 })
 
 test('older palettes migrate and current choices take precedence', () => {

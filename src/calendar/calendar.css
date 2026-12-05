@@ -1,0 +1,24 @@
+.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cal-arrow { background: none; border: 0; color: var(--accent); font-size: 24px; padding: 2px 12px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.cal-weekday { font-size: 11px; color: var(--muted); padding-bottom: 4px; }
+.cal-day { background: none; border: 1px solid transparent; border-radius: 10px; color: var(--ink); padding: 5px 0 3px; display: flex; flex-direction: column; align-items: center; }
+.cal-day:disabled { color: var(--muted); cursor: default; }
+.cal-day.busy { background: var(--accent-soft); font-weight: 700; }
+.cal-day.today { border-color: var(--accent); }
+.cal-day.selected { background: var(--accent); color: var(--surface); }
+.cal-dots { display: flex; gap: 2px; height: 6px; margin-top: 2px; }
+.cal-dots i, .cal-legend i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+/* A ring keeps the dots visible on selected and night-theme backgrounds. */
+.cal-dots i { box-shadow: 0 0 0 1px var(--surface); }
+i.appointment { background: #3f7fd0; }
+i.call { background: #d0802a; }
+i.plan { background: #3f9e6a; }
+.cal-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.cal-legend span { display: flex; align-items: center; gap: 5px; }
+.card.cal-entry { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.cal-entry p { margin: 2px 0; }
+.cal-kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border-left: 4px solid; padding-left: 6px; width: fit-content; }
+.cal-kind.appointment { border-color: #3f7fd0; }
+.cal-kind.call { border-color: #d0802a; }
+.cal-kind.plan { border-color: #3f9e6a; }
