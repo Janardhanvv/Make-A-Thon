@@ -232,9 +232,9 @@ h2 { color: var(--muted); }
 .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
 .swatch.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
 
-/* Tap-to-open sections keep extras out of the way */
-.fold { margin-top: 18px; }
-.fold > summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: var(--muted); }
-.topic-line { font-size: 12px; color: var(--muted); margin: 10px 0 3px; }
-details > summary { cursor: pointer; }
-.card.row.compact-card { flex-direction: row; }
+/* Welcome */
+.welcome { display: flex; flex-direction: column; gap: 12px; padding-top: 32px; }
+.welcome-mark { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); color: #fff; font-size: 40px; font-weight: 600; display: grid; place-items: center; }
+.welcome-btn { width: 100%; padding: 13px; font-size: 15px; }
+.welcome-btn:disabled { opacity: .5; }
+.small-note { font-size: 12.5px; margin-top: -4px; }

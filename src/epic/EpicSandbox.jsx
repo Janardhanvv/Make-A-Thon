@@ -53,7 +53,7 @@ function getConfig() {
   return configFor(clientId, import.meta.env.VITE_EPIC_REDIRECT_URI, window.location.href)
 }
 
-export default function EpicSandbox({ onClose }) {
+export default function EpicSandbox({ onClose, closeLabel = '‹ Back to Settings', autoStart = false }) {
   const [phase, setPhase] = useState(() => isEpicCallback(window.location.search) ? 'returning' : 'start')
   const [session, setSession] = useState(null)
   const [result, setResult] = useState(null)
@@ -62,6 +62,11 @@ export default function EpicSandbox({ onClose }) {
   const exchange = useRef(null)
   const activeSearch = useRef(null)
   const mounted = useRef(true)
+
+  // Coming from the welcome screen: go straight to Epic's sign-in page
+  useEffect(() => {
+    if (autoStart && phase === 'start' && clientId) connect()
+  }, [])
 
   useEffect(() => {
     mounted.current = true
@@ -122,7 +127,7 @@ export default function EpicSandbox({ onClose }) {
   }
 
   return <div className="epic-screen">
-    {onClose && <button type="button" className="back" onClick={() => { reset(); onClose() }}>‹ Back to Settings</button>}
+    {onClose && <button type="button" className="back" onClick={() => { if (phase !== 'connected') reset(); onClose() }}>{closeLabel}</button>}
     <h1 className="page-title">Epic test reports</h1>
     {phase === 'returning' && <p role="status">Finishing test-account sign-in…</p>}
     {phase === 'start' && <section className="card">

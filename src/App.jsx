@@ -8,6 +8,7 @@ import Search from './search/Search.jsx'
 import Calendar from './calendar/Calendar.jsx'
 import Icon from './components/Icon.jsx'
 import Onboarding from './components/Onboarding.jsx'
+import Welcome from './components/Welcome.jsx'
 import { resetTopicColors } from './topicColors.js'
 import EpicSandbox from './epic/EpicSandbox.jsx'
 import { isEpicCallback } from './epic/sandbox.js'
@@ -36,6 +37,30 @@ export default function App() {
   const [detail, setDetail] = useState(null)
   const [draft, setDraft] = useState(null)
   const [epicOpen, setEpicOpen] = useState(() => isEpicCallback(window.location.search))
+  // Whether the user started from the welcome screen (survives Epic's redirect in this tab)
+  const [fromWelcome, setFromWelcome] = useState(() => {
+    try { return window.sessionStorage.getItem('waypoint-epic-from') === 'welcome' } catch { return false }
+  })
+  const [welcomed, setWelcomed] = useState(() => {
+    try { return window.localStorage.getItem('waypoint-welcomed') === 'yes' } catch { return false }
+  })
+  function markWelcomed() {
+    try { window.localStorage.setItem('waypoint-welcomed', 'yes') } catch { /* this tab only */ }
+    setWelcomed(true)
+  }
+  function connectFromWelcome() {
+    try { window.sessionStorage.setItem('waypoint-epic-from', 'welcome') } catch { /* ignore */ }
+    markWelcomed()
+    setFromWelcome(true)
+    setEpicOpen(true)
+  }
+  function leaveEpic() {
+    setEpicOpen(false)
+    if (fromWelcome) {
+      try { window.sessionStorage.removeItem('waypoint-epic-from') } catch { /* ignore */ }
+      setFromWelcome(false)
+    } else navigate('settings')
+  }
   const [practice, setPractice] = useState(loadPractice)
   const current = useRef(practice.state)
   const { state, warning } = practice
@@ -117,6 +142,8 @@ export default function App() {
     setPrefs(preferences())
     try { window.localStorage.removeItem('waypoint-onboarded') } catch { /* ignore */ }
     setOnboarded(false)
+    try { window.localStorage.removeItem('waypoint-welcomed') } catch { /* ignore */ }
+    setWelcomed(false)
     resetTopicColors()
     navigate('inbox')
   }
@@ -131,7 +158,7 @@ export default function App() {
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
         <main ref={screen} className="screen">
-          {(!onboarded || redoing) && !epicOpen ? <Onboarding data={data} settings={state.settings} onFinish={finishOnboarding} onCancel={redoing ? () => setRedoing(false) : null} /> : epicOpen ? <EpicSandbox onClose={() => { setEpicOpen(false); navigate('settings') }} /> : (
+          {!welcomed && !epicOpen ? <Welcome epicAvailable={Boolean(import.meta.env.VITE_EPIC_CLIENT_ID)} onConnect={connectFromWelcome} onPractice={markWelcomed} /> : (!onboarded || redoing) && !epicOpen ? <Onboarding data={data} settings={state.settings} onFinish={finishOnboarding} onCancel={redoing ? () => setRedoing(false) : null} /> : epicOpen ? <EpicSandbox autoStart={fromWelcome && !isEpicCallback(window.location.search)} closeLabel={fromWelcome ? (onboarded ? 'Continue ›' : 'Continue to setup ›') : '‹ Back to Settings'} onClose={leaveEpic} /> : (
             <>
               {warning && <p role="status" className="muted">{warning}</p>}
               {selected ? (
@@ -151,7 +178,7 @@ export default function App() {
             </>
           )}
         </main>
-        {onboarded && !redoing && !detail && !epicOpen && (
+        {welcomed && onboarded && !redoing && !detail && !epicOpen && (
           <nav className="tabbar" aria-label="Main">
             {visible.map(({id}) => (
               <button key={id} className={activeTab === id ? 'on' : ''} aria-current={activeTab === id ? 'page' : undefined}
