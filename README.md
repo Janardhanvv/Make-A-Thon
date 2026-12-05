@@ -1,44 +1,34 @@
-# Waypoin+ (Make-A-Thon prototype)
+# Waypoint (Make-A-Thon prototype)
 
-Patient view: where am I now, what am I waiting on, results in plain language, questions for each doctor.
-Clinician view: review a draft explanation and approve it before the patient sees it.
-
-All data is mock data in `src/data.json`. Not medical advice.
+Patients choose how each kind of news reaches them: right away, when they're ready, with their person, or from their doctor. Grouped by the patient's own priorities, never by "good" or "bad" results. Mock data only. Not medical advice.
 
 ## Run locally
-
 ```
 npm install
 npm run dev
 ```
 
-Open the link it prints (usually http://localhost:5173).
+## Put it online (GitHub Pages)
+1. Push to `main`.
+2. On GitHub: Settings > Pages > Source: **GitHub Actions**.
+3. The Actions tab builds and deploys automatically on every push. The link appears in Settings > Pages.
+4. On a phone, open the link and use "Add to Home Screen" so it opens like an app.
 
 ## Where to edit
-
 | What | File |
 |---|---|
-| Any text, results, dates, timeline steps | `src/data.json` |
+| All text, results, calls, care coordinator | `src/data.json` |
+| Default choices per group | `settings` in `src/data.json` |
+| Inbox and the shield cards | `src/components/Inbox.jsx` |
+| Result page and plain-language option | `src/components/ItemDetail.jsx` |
+| Care coordinator and expected calls | `src/components/CareTeam.jsx` |
+| "My choices" settings | `src/components/Settings.jsx` |
 | Colors | top of `src/styles.css` |
-| Home screen ("Now") | `src/components/Home.jsx` |
-| Journey timeline | `src/components/Timeline.jsx` |
-| Result explained | `src/components/ResultDetail.jsx` |
-| Questions list | `src/components/Questions.jsx` |
-| Clinician approve screen | `src/components/Clinician.jsx` |
-| What happens on "Approve" | `signOff` in `src/App.jsx` |
 
 ## Demo flow (about 90 seconds)
-
-1. Now tab: "You're waiting on your spine MRI results" + next step
-2. Tap the pending MRI: what it checks, what happens either way, while you wait
-3. Journey tab: whole path from accident to surgery
-4. Switch to Clinician view: approve the MRI explanation
-5. Back to Patient view: "New result" card, reviewed by Dr. Patel
-
-## Deploy to GitHub Pages
-
-```
-npm run build
-```
-
-Then push the `dist` folder to a `gh-pages` branch, or in repo Settings > Pages use GitHub Actions with the Vite static template.
+1. Inbox: results are not flat. Collarbone X-ray opens right away; kidney pathology waits for the doctor's call; spine MRI is set to open with Anne.
+2. Tap "Let Anne know", then "We're together, open it". Report plus optional plain-language explanation.
+3. Thyroid ultrasound is coming up: choose now how that result should reach you.
+4. Missed call card shows who called and why, so it's safe to ignore or answer.
+5. Care team: one coordinator, and the calls to expect.
+6. My choices: change how each part of care reaches you.
