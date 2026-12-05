@@ -1,4 +1,4 @@
-# CareGuide (Make-A-Thon prototype)
+# Waypoin+ (Make-A-Thon prototype)
 
 Patient view: where am I now, what am I waiting on, results in plain language, questions for each doctor.
 Clinician view: review a draft explanation and approve it before the patient sees it.
