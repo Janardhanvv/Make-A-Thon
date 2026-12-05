@@ -1,0 +1,16 @@
+.epic-screen .card, .epic-screen > button, .epic-screen > p {
+  margin-bottom: 12px;
+}
+.epic-report dl {
+  display: grid; grid-template-columns: auto 1fr; gap: 5px 12px;
+  margin: 12px 0 4px; font-size: 14px;
+}
+.epic-report dt { color: var(--muted); }
+.epic-report dd { margin: 0; overflow-wrap: anywhere; }
+.epic-question { margin-top: 10px; font-size: 14px; }
+.epic-question textarea {
+  width: 100%; margin: 5px 0 0; padding: 8px; border: 1px solid var(--muted);
+  border-radius: 8px; resize: vertical; font: inherit; color: var(--ink); background: var(--surface);
+}
+.epic-feedback { padding: 10px; color: #543813; background: #fff4df; border-radius: 8px; }
+.theme-night .epic-feedback { color: #f6dfb8; background: #473820; }
