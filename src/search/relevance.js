@@ -20,7 +20,7 @@ function explain(result, term, wanted) {
   const other = result.altTitles.find(t => hasAll(t, wanted))
   if (other) return { rank: 2, why: `This topic is also known as “${other}”.` }
   const sentence = result.text.split(/(?<=[.?!])\s+/).find(s => !s.endsWith('?') && hasAll(s, wanted))
-  if (sentence) return { rank: 3, why: result.summary?.includes(sentence) ? "Mentions your search." : `Mentions your search: “${clip(sentence)}”` }
+  if (sentence) return { rank: 3, match: sentence, why: result.summary?.includes(sentence) ? "Mentions your search." : `Mentions your search: “${clip(sentence)}”` }
   return { rank: 4, why: 'Loosely related: your words do not appear together in this topic.' }
 }
 

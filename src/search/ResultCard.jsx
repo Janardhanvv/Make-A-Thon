@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { simplify } from './simplify.js'
+import { highlightLink, shownSentence } from './highlight.js'
 
 export default function ResultCard({ result: r }) {
   const [simple, setSimple] = useState(false) // off until the patient asks
@@ -8,7 +9,7 @@ export default function ResultCard({ result: r }) {
 
   return (
     <div className="card">
-      <a className="search-result" href={r.url} target="_blank" rel="noopener noreferrer">
+      <a className="search-result" href={highlightLink(r.url, shownSentence(r))} target="_blank" rel="noopener noreferrer">
         <strong>{r.title}</strong>
         {r.why && <p className="search-why">{r.why}</p>}
         {r.personal && <p className="search-why">{r.personal}</p>}
