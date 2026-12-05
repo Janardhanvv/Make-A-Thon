@@ -19,7 +19,7 @@ Open [the local app](http://localhost:5173/). A fresh checkout works without an 
 2. In **Care team**, select **Try coordinator view**. Choose a caller and a time window and acknowledge the request. Switch back to see the assignment as the patient. The coordinator can subsequently mark the demo call completed.
 3. On the upcoming thyroid ultrasound, select a different preference and choose **Simulate result arrival**. The earlier thyroid report keeps its own preference.
 4. Open a practice report and save a visit question. Add what you heard after the conversation, then find the notes again in **Care team**. Display choices, private plans, practice callbacks and visit notes survive reload in the same browser. Anyone using that browser profile can see them. Use fictional entries. **Settings → Reset demo** restores the demonstration.
-5. Open **Settings → Open Epic sandbox → Connect Epic sandbox** and sign in as Camila Lopez using the test username and Epic documentation link on the screen. After Epic returns you to Waypoin+, select **Show available reports**.
+5. Open **Settings → Open Epic sandbox → Connect Epic sandbox** and sign in as Camila Lopez using the published sandbox credentials in Epic’s patient-facing guide. After Epic returns you to Waypoin+, select **Show available reports**.
 
 ## Set up Epic for the first time
 

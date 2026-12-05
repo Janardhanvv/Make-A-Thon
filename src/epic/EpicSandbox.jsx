@@ -126,9 +126,8 @@ export default function EpicSandbox({ onClose }) {
     <h1 className="page-title">Epic test reports</h1>
     {phase === 'returning' && <p role="status">Finishing test-account sign-in…</p>}
     {phase === 'start' && <section className="card">
-      <strong>Connect Camila’s test chart</strong>
-      <p>On Epic’s MyChart sign-in page, use the sandbox test account for Camila Lopez.</p>
-      <p>Test username <code>fhircamila</code><br /><a href="https://fhir.epic.com/Documentation?docId=patientfacingfhirapps" target="_blank" rel="noreferrer">Get the test password from Epic</a></p>
+      <strong>Connect a test account</strong>
+      <p>Sign in to Epic’s sandbox MyChart to view your test reports. You choose when to see each label.</p>
       <div className="actions">
         {clientId ?
           <button type="button" className="primary" disabled={busy} onClick={connect}>Connect Epic sandbox</button> :
