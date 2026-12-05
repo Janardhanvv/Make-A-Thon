@@ -80,7 +80,13 @@ export function parseResults(xml) {
   return results;
 }
 
-export async function search(term, fetchResults = fetch, endpoint = searchEndpoint(globalThis.location?.hostname, import.meta.env?.DEV)) {
+// MedlinePlus proposes a spelling when it thinks the words were mistyped.
+export function parseSuggestion(xml) {
+  const found = xml.match(/<spellingCorrection>([^<]*)<\/spellingCorrection>/);
+  return found ? decode(found[1]).trim() : '';
+}
+
+export async function searchWithSuggestion(term, fetchResults = fetch, endpoint = searchEndpoint(globalThis.location?.hostname, import.meta.env?.DEV)) {
   if (!endpoint) throw new Error('This site has no search relay.');
   const url = `${endpoint}?${new URLSearchParams({ db: 'healthTopics', term, retmax: '5' })}`;
   const response = await fetchResults(url, { signal: AbortSignal.timeout(8000), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
@@ -90,5 +96,14 @@ export async function search(term, fetchResults = fetch, endpoint = searchEndpoi
     throw new Error('Search relay returned an unexpected response.');
   }
   const results = parseResults(xml).map((result) => describe(result, term));
-  return byRelevance(results, term);
+  const suggestion = parseSuggestion(xml);
+  return {
+    results: byRelevance(results, term),
+    suggestion: suggestion.toLowerCase() === term.toLowerCase() ? '' : suggestion,
+  };
+}
+
+// List-only callers can keep using the original search result shape.
+export async function search(term, fetchResults, endpoint) {
+  return (await searchWithSuggestion(term, fetchResults, endpoint)).results;
 }

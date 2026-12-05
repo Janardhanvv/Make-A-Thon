@@ -10,3 +10,4 @@
 @media (max-width: 420px) {
   .search-form { flex-direction: column; }
 }
+.search-fix { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
