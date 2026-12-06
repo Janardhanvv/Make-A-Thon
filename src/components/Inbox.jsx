@@ -11,7 +11,9 @@ export default function Inbox({ data, state, update, onOpen, onPlan }) {
   const [order] = useTopicOrder()
   // Items follow the topic order the patient set by dragging in onboarding or Settings
   const ranked = orderGroups(data.groups, order).map(g => g.id)
+  // Muted topics disappear from Home entirely; choosing another option brings them back
   const inbox = data.inbox.map(item => practiceItem(state, item))
+    .filter(item => itemMode(state, item) !== 'quiet')
     .sort((a, b) => ranked.indexOf(a.group) - ranked.indexOf(b.group))
   const hasOpenCallback = item => state.callbacks[item.id] && state.callbacks[item.id].stage !== 'completed'
   const needsYou = item => item.kind !== 'upcoming' && (

@@ -136,7 +136,7 @@ export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStar
     {error && <p className="epic-feedback" role="alert">{error}</p>}
     <div className="epic-footer">
       {phase === 'connected' && <button type="button" className="link" onClick={disconnect}>Disconnect</button>}
-      {onClose && <button type="button" className="link" onClick={onClose}>{phase === 'connected' && reports?.length ? 'Skip for now' : closeLabel}</button>}
+      {onClose && (closeLabel === 'Back to Settings' || error) && <button type="button" className="link" onClick={onClose}>{closeLabel}</button>}
     </div>
   </div>
 }
