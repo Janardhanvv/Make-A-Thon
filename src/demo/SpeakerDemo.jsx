@@ -55,7 +55,7 @@ export default function SpeakerDemo() {
 
   if (!supported) return null
   return (
-    <button className="ghost wide" disabled onClick={running ? stop : start}>
+    <button className="ghost wide" onClick={running ? stop : start}>
       {running ? 'Stop spoken notifications' : 'Enable spoken notifications'}
     </button>
   )
