@@ -95,9 +95,9 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
       </section>
 
       <section className="card">
-        <strong>Import Epic Results</strong>
-        <p className="muted">Try a read-only view of Epic’s fictional patient records.</p>
-        <button className="ghost" onClick={onEpic}>Open Epic sandbox</button>
+        <strong>Epic results</strong>
+        <p className="muted">Bring in your report list from Epic. Read-only.</p>
+        <button className="ghost" onClick={onEpic}>Import from Epic</button>
       </section>
 
       <section className="card">

@@ -1,35 +1,27 @@
 import { useState } from 'react'
 import { colorFor, orderGroups, useTopicColors, useTopicOrder } from '../topicColors.js'
 import SortableList from './SortableList.jsx'
+import { sourceLabel } from '../profile.js'
 
 const CHANNELS = [['app', 'In the app'], ['text', 'Text'], ['email', 'Email'], ['call', 'Phone call']]
 
 // First-run setup. Topics come from the patient's records (in a real system, the diagnosis
 // codes on their orders). The patient puts them in order of importance, picks how news for each
 // should reach them, and chooses how to be notified. Every choice can be undone.
-export default function Onboarding({ data, settings, onFinish, onCancel }) {
+export default function Onboarding({ data, settings, onFinish, onCancel, onReset }) {
   const [step, setStep] = useState(0)
   const [choices, setChoices] = useState(settings)
-  const [picked, setPicked] = useState(() => new Set())
   const [channels, setChannels] = useState(() => new Set(['app']))
   const [colors] = useTopicColors()
   const [order, setOrder] = useTopicOrder()
   const groups = orderGroups(data.groups, order)
 
-  const choose = (gid, mode) => {
-    setChoices(c => ({ ...c, [gid]: { ...c[gid], mode } }))
-    setPicked(p => new Set(p).add(gid))
-  }
-  const undo = gid => {
-    setChoices(c => ({ ...c, [gid]: { ...c[gid], mode: settings[gid].mode } }))
-    setPicked(p => { const n = new Set(p); n.delete(gid); return n })
-  }
+  const choose = (gid, mode) => setChoices(c => ({ ...c, [gid]: { ...c[gid], mode } }))
   const toggleChannel = id => setChannels(c => {
     const n = new Set(c)
     if (n.has(id) && n.size > 1) n.delete(id); else n.add(id)
     return n
   })
-  const suggested = gid => data.settings?.[gid]?.mode ?? settings[gid].mode
   const dot = g => <span className="topic-dot" style={{ background: colorFor(g, colors) }} aria-hidden="true" />
 
   const steps = [
@@ -43,7 +35,7 @@ export default function Onboarding({ data, settings, onFinish, onCancel }) {
             renderItem={({ g }) => (
               <div className="ob-topic flat" style={{ '--topic': colorFor(g, colors) }}>
                 <strong>{dot(g)}{g.label}</strong>
-                <span className="muted">{g.careTeam.map(c => c.role).join(' · ')}</span>
+                <span className="muted">{g.careTeam[0].name} · {g.careTeam[0].role}</span>
               </div>
             )} />
         </>
@@ -53,21 +45,18 @@ export default function Onboarding({ data, settings, onFinish, onCancel }) {
       title: 'You control how news reaches you',
       body: (
         <>
-          <p className="muted">Your care team suggested these. Pick what feels right, or undo to go back.</p>
+          <p className="muted">Pick how news about each topic reaches you.</p>
           {groups.map(g => {
-            const done = picked.has(g.id)
+            const muted = choices[g.id].mode === 'quiet'
             return (
-              <div key={g.id} className={'ob-topic' + (done ? ' picked' : '')} style={{ '--topic': colorFor(g, colors) }}>
-                <div className="row-between">
-                  <strong>{dot(g)}{g.label}</strong>
-                  {done && <button className="link small" onClick={() => undo(g.id)}>Undo</button>}
-                </div>
+              <div key={g.id} className={'ob-topic' + (muted ? ' picked' : '')} style={{ '--topic': colorFor(g, colors) }}>
+                <strong>{dot(g)}{g.label}</strong>
                 <div className="chips">
                   {data.modes.map(m => (
                     <button key={m.id} aria-pressed={choices[g.id].mode === m.id}
                       className={`chip ${choices[g.id].mode === m.id ? 'on' : ''}`}
                       onClick={() => choose(g.id, m.id)}>
-                      {m.short}{suggested(g.id) === m.id && !done ? ' · suggested' : ''}
+                      {m.short}
                     </button>
                   ))}
                 </div>
@@ -84,7 +73,7 @@ export default function Onboarding({ data, settings, onFinish, onCancel }) {
           <div className="ob-topic">
             <span className="label">Your first contact</span>
             <strong>{data.careManager.name}</strong>
-            <span className="muted">{data.careManager.role}. Start here with any question.</span>
+            <span className="muted">Primary care. Start here with any question.</span>
           </div>
           <div className="ob-topic">
             <span className="label">Notify me by (choose any)</span>
@@ -94,6 +83,12 @@ export default function Onboarding({ data, settings, onFinish, onCancel }) {
                   onClick={() => toggleChannel(v)}>{t}</button>
               ))}
             </div>
+            {(channels.has('text') || channels.has('call')) && (
+              <div className="readonly-field"><span className="label">Phone · {sourceLabel(data.profileSource)}</span><span>{data.patient.phone || 'Not on file'}</span></div>
+            )}
+            {channels.has('email') && (
+              <div className="readonly-field"><span className="label">Email · {sourceLabel(data.profileSource)}</span><span>{data.patient.email || 'Not on file'}</span></div>
+            )}
           </div>
         </>
       ),
@@ -115,6 +110,7 @@ export default function Onboarding({ data, settings, onFinish, onCancel }) {
         </button>
       </div>
       {onCancel && <button className="link" onClick={onCancel}>Cancel, keep my current choices</button>}
+      {onReset && !onCancel && <button className="link reset-link" onClick={onReset}>Reset demo</button>}
     </div>
   )
 }

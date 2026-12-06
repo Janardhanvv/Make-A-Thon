@@ -1,7 +1,9 @@
 {
   "_note": "Fictional practice chart. Sample records, people, conversations and plans are illustrative.",
   "patient": {
-    "name": "Camila"
+    "name": "Camila",
+    "phone": "(217) 555-0199",
+    "email": "camila.lopez@example.com"
   },
   "careManager": {
     "name": "Dr. Elena Rivera",
@@ -19,10 +21,6 @@
         {
           "name": "Dr. Patel",
           "role": "Urology"
-        },
-        {
-          "name": "Dr. Okafor",
-          "role": "Oncology"
         }
       ]
     },
@@ -35,10 +33,6 @@
         {
           "name": "Dr. Shah",
           "role": "Spine Institute"
-        },
-        {
-          "name": "Radiology team",
-          "role": "Imaging"
         }
       ]
     },
@@ -48,10 +42,6 @@
       "hint": "Thyroid ultrasound and follow-up",
       "color": "#c99a4b",
       "careTeam": [
-        {
-          "name": "Dr. Rivera",
-          "role": "Primary care"
-        },
         {
           "name": "Dr. Lin",
           "role": "Endocrinology"
@@ -67,10 +57,6 @@
         {
           "name": "Dr. Brooks",
           "role": "Orthopedics"
-        },
-        {
-          "name": "Emergency Department",
-          "role": "Carle ER"
         }
       ]
     }
@@ -156,7 +142,7 @@
         "What does my follow-up schedule look like?",
         "What does this report not tell us?"
       ],
-      "doctorCall": "Example call time on file · Tue, Dec 8 at 4:00 PM"
+      "doctorCall": "Call scheduled · Tue, Dec 8 at 4:00 PM"
     },
     {
       "id": "call1",

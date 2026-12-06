@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import data from './data.json'
+import baseData from './data.json'
+import ManualEntry from './components/ManualEntry.jsx'
+import { clearProfile, epicProfile, readProfile, saveProfile, withProfile } from './profile.js'
+import { clearImported } from './epic/EpicSandbox.jsx'
 import Inbox from './components/Inbox.jsx'
 import ItemDetail from './components/ItemDetail.jsx'
 import CareTeam from './components/CareTeam.jsx'
@@ -16,6 +19,8 @@ import { DEMO_KEY, changeDemo, createDemoState, practiceItem, readDemo } from '.
 import './components/handoff.css'
 import { PAGES, PREFS_KEY, preferences, readPreferences } from './preferences.js'
 
+const data = baseData
+
 function loadPrefs() {
   try { return readPreferences(window.localStorage) }
   catch { return preferences() }
@@ -25,7 +30,7 @@ function loadPractice() {
   try {
     return { state: readDemo(data, window.localStorage), warning: '' }
   } catch {
-    return { state: createDemoState(data), warning: 'Saved practice data could not be loaded.' }
+    return { state: createDemoState(data), warning: 'Saved data could not be loaded.' }
   }
 }
 
@@ -37,6 +42,9 @@ export default function App() {
   const [detail, setDetail] = useState(null)
   const [draft, setDraft] = useState(null)
   const [epicOpen, setEpicOpen] = useState(() => isEpicCallback(window.location.search))
+  const [profile, setProfile] = useState(readProfile)
+  const [manual, setManual] = useState(false)
+  const view = withProfile(baseData, profile)
   // Whether the user started from the welcome screen (survives Epic's redirect in this tab)
   const [fromWelcome, setFromWelcome] = useState(() => {
     try { return window.sessionStorage.getItem('waypoint-epic-from') === 'welcome' } catch { return false }
@@ -53,6 +61,12 @@ export default function App() {
     markWelcomed()
     setFromWelcome(true)
     setEpicOpen(true)
+  }
+  function saveManual(p) {
+    saveProfile(p); setProfile(p); setManual(false); markWelcomed()
+  }
+  function epicConnected() {
+    if (!profile || profile.source !== 'manual') { const p = epicProfile(baseData); saveProfile(p); setProfile(p) }
   }
   function leaveEpic() {
     setEpicOpen(false)
@@ -146,6 +160,9 @@ export default function App() {
     setWelcomed(false)
     resetTopicColors()
     resetTopicOrder()
+    clearProfile(); setProfile(null); clearImported(); setManual(false); setRedoing(false)
+    try { window.sessionStorage.removeItem('waypoint-epic-from') } catch { /* ignore */ }
+    setFromWelcome(false); setEpicOpen(false)
     navigate('inbox')
   }
 
@@ -155,11 +172,10 @@ export default function App() {
       <div className={'phone theme-' + prefs.theme + ' text-' + prefs.textSize + ' density-' + prefs.density}>
         <header className="appbar">
           <span className="logo">Waypoin<span className="t">+</span></span>
-          {epicOpen && <span className="demo-context">Epic sandbox</span>}
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
         <main ref={screen} className="screen">
-          {!welcomed && !epicOpen ? <Welcome epicAvailable={Boolean(import.meta.env.VITE_EPIC_CLIENT_ID)} onConnect={connectFromWelcome} onPractice={markWelcomed} /> : (!onboarded || redoing) && !epicOpen ? <Onboarding data={data} settings={state.settings} onFinish={finishOnboarding} onCancel={redoing ? () => setRedoing(false) : null} /> : epicOpen ? <EpicSandbox autoStart={fromWelcome && !isEpicCallback(window.location.search)} closeLabel={fromWelcome ? (onboarded ? 'Continue ›' : 'Continue to setup ›') : '‹ Back to Settings'} onClose={leaveEpic} /> : (
+          {manual ? <ManualEntry data={view} onSave={saveManual} onBack={() => setManual(false)} onReset={resetDemo} /> : !welcomed && !epicOpen ? <Welcome epicAvailable={Boolean(import.meta.env.VITE_EPIC_CLIENT_ID)} onConnect={connectFromWelcome} onManual={() => setManual(true)} onReset={resetDemo} /> : (!onboarded || redoing) && !epicOpen ? <Onboarding data={view} settings={state.settings} onFinish={finishOnboarding} onCancel={redoing ? () => setRedoing(false) : null} onReset={resetDemo} /> : epicOpen ? <EpicSandbox autoStart={fromWelcome && !isEpicCallback(window.location.search)} onConnected={epicConnected} closeLabel={fromWelcome ? (onboarded ? 'Continue' : 'Continue to setup') : 'Back to Settings'} onClose={leaveEpic} /> : (
             <>
               {warning && <p role="status" className="muted">{warning}</p>}
               {selected ? (
@@ -167,12 +183,12 @@ export default function App() {
                   questions={state.questions} update={update} onBack={() => setDetail(null)} />
               ) : (
                 <>
-                  {activeTab === 'inbox' && !draft && <Inbox data={data} state={state} update={update} onOpen={openItem} onPlan={preparePlan} />}
-                  {(activeTab === 'team' || draft) && <CareTeam data={data} state={state} draft={draft} setDraft={setDraft}
+                  {activeTab === 'inbox' && !draft && <Inbox data={view} state={state} update={update} onOpen={openItem} onPlan={preparePlan} />}
+                  {(activeTab === 'team' || draft) && <CareTeam data={view} state={state} draft={draft} setDraft={setDraft}
                     update={update} onPlan={preparePlan} onOpen={openItem} />}
-                  {activeTab === 'calendar' && !draft && <Calendar data={data} state={state} />}
-                  {activeTab === 'search' && !draft && <Search data={data} settings={state.settings} opened={state.opened} />}
-                  {activeTab === 'settings' && !draft && <Settings data={data} settings={state.settings} update={update}
+                  {activeTab === 'calendar' && !draft && <Calendar data={view} state={state} />}
+                  {activeTab === 'search' && !draft && <Search data={view} settings={state.settings} opened={state.opened} />}
+                  {activeTab === 'settings' && !draft && <Settings data={view} settings={state.settings} update={update}
                     prefs={prefs} setPrefs={setPrefs} onReset={resetDemo} onRedoSetup={() => setRedoing(true)} onEpic={() => setEpicOpen(true)} />}
                 </>
               )}
@@ -188,7 +204,7 @@ export default function App() {
           </nav>
         )}
       </div>
-      <p className="disclaimer">Make-a-thon demonstration. Use fictional information only.</p>
+      <p className="disclaimer">DEMO</p>
     </div>
   )
 }

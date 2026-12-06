@@ -14,3 +14,11 @@
 }
 .epic-feedback { padding: 10px; color: #543813; background: #fff4df; border-radius: 8px; }
 .theme-night .epic-feedback { color: #f6dfb8; background: #473820; }
+
+.epic-pick { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.epic-pick input { margin-top: 4px; width: 18px; height: 18px; }
+.epic-pick span { display: flex; flex-direction: column; gap: 2px; }
+.epic-pick.done { background: var(--bg); }
+.epic-continue { margin-top: 20px; }
+.epic-screen .epic-pick { flex-direction: row; align-items: center; }
+.epic-screen .epic-pick input { margin: 0; flex: none; }

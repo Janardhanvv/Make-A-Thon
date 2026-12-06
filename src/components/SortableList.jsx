@@ -53,10 +53,6 @@ export default function SortableList({ items, onReorder, renderItem, label }) {
             <span aria-hidden="true">⋮⋮</span>
           </button>
           <div className="sortable-body">{renderItem(item, i)}</div>
-          <div className="sortable-arrows">
-            <button type="button" className="icon-btn" aria-label={'Move ' + (item.label || '') + ' up'} onClick={() => step(i, -1)} disabled={i === 0}>▲</button>
-            <button type="button" className="icon-btn" aria-label={'Move ' + (item.label || '') + ' down'} onClick={() => step(i, 1)} disabled={i === list.length - 1}>▼</button>
-          </div>
         </div>
       ))}
     </div>

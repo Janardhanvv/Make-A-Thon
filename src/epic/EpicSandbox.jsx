@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { beginSignIn, configFor, finishSignIn, forgetSignIn, isEpicCallback, loadReports } from './sandbox.js'
 import './epic.css'
 
@@ -10,33 +10,6 @@ function readableDate(value) {
   const date = new Date(match[1] + 'T12:00:00Z')
   if (Number.isNaN(date.valueOf())) return value
   return date.toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
-}
-
-function ReportCard({ report, index, source }) {
-  const [revealed, reveal] = useState(false)
-  const [marked, mark] = useState(false)
-  const [question, setQuestion] = useState('')
-  const inputId = useId()
-  return <article className="card epic-report">
-    <strong>{revealed ? report.title : 'Report ' + (index + 1)}</strong>
-    <p className="muted">{source} · {readableDate(report.date)}</p>
-    {revealed && <dl>
-      <dt>Category</dt><dd>{report.category}</dd>
-      <dt>Report status</dt><dd>{report.status}</dd>
-    </dl>}
-    <button type="button" className="link" aria-expanded={revealed} onClick={() => reveal(!revealed)}>
-      {revealed ? 'Hide report label' : 'Show report label'}
-    </button>
-    <label className="toggle">
-      <input type="checkbox" checked={marked} onChange={event => mark(event.target.checked)} />
-      Discuss at my next visit
-    </label>
-    {marked && <div className="epic-question">
-      <label htmlFor={inputId}>My question for the visit</label>
-      <textarea id={inputId} rows={2} maxLength={240} placeholder="What should I ask about this report?"
-        value={question} onChange={event => setQuestion(event.target.value)} />
-    </div>}
-  </article>
 }
 
 function scrubCallback() {
@@ -53,114 +26,110 @@ function getConfig() {
   return configFor(clientId, import.meta.env.VITE_EPIC_REDIRECT_URI, window.location.href)
 }
 
-export default function EpicSandbox({ onClose, closeLabel = '‹ Back to Settings', autoStart = false }) {
-  const [phase, setPhase] = useState(() => isEpicCallback(window.location.search) ? 'returning' : 'start')
+const IMPORT_KEY = 'waypoint-epic-imported'
+
+export function readImported() {
+  try { return JSON.parse(window.localStorage.getItem(IMPORT_KEY)) || [] } catch { return [] }
+}
+
+function saveImported(reports) {
+  try { window.localStorage.setItem(IMPORT_KEY, JSON.stringify(reports)) } catch { /* this tab only */ }
+}
+
+export function clearImported() {
+  try { window.localStorage.removeItem(IMPORT_KEY) } catch { /* ignore */ }
+}
+
+// Epic results: sign in, see the report list, import all or some, continue.
+export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStart = false, onConnected }) {
+  const returning = isEpicCallback(window.location.search)
+  const [phase, setPhase] = useState(returning ? 'returning' : autoStart ? 'redirecting' : 'start')
   const [session, setSession] = useState(null)
-  const [result, setResult] = useState(null)
+  const [reports, setReports] = useState(null)
+  const [selected, setSelected] = useState(() => new Set())
+  const [imported, setImported] = useState(() => readImported().map(r => r.id))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const exchange = useRef(null)
-  const activeSearch = useRef(null)
-  const mounted = useRef(true)
-
-  // Coming from the welcome screen: go straight to Epic's sign-in page
-  useEffect(() => {
-    if (autoStart && phase === 'start' && clientId) connect()
-  }, [])
 
   useEffect(() => {
-    mounted.current = true
+    if (autoStart && !returning && clientId) connect()
     let listening = true
-    if (!exchange.current && isEpicCallback(window.location.search)) {
+    if (!exchange.current && returning) {
       const callbackUrl = window.location.href
       scrubCallback()
       exchange.current = Promise.resolve().then(() => finishSignIn(getConfig(), callbackUrl, window.sessionStorage))
     }
-    exchange.current?.then(data => {
-      if (listening) { setSession(data); setPhase('connected') }
+    exchange.current?.then(async data => {
+      if (!listening) return
+      setSession(data); setPhase('connected'); onConnected?.()
+      // Load the list right away so there is no extra step
+      try {
+        const found = await loadReports(data)
+        if (listening) setReports(found.reports)
+      } catch (err) {
+        if (listening) setError(err.message || 'Could not load your Epic results. Try again.')
+      }
     }).catch(err => {
       if (listening) { setError(err.message || 'Epic sign-in could not finish.'); setPhase('start') }
     })
-    return () => {
-      listening = false
-      mounted.current = false
-      activeSearch.current?.abort()
-    }
+    return () => { listening = false }
   }, [])
 
   async function connect() {
-    setBusy(true)
-    setError('')
+    setBusy(true); setError('')
     try {
-      const url = await beginSignIn(getConfig(), window.sessionStorage)
-      if (mounted.current) window.location.assign(url)
+      window.location.assign(await beginSignIn(getConfig(), window.sessionStorage))
     } catch (err) {
-      setError(err.message || 'Could not start the connection. Enable browser session storage and try again.')
-      setBusy(false)
+      setError(err.message || 'Could not start Epic sign-in.'); setBusy(false); setPhase('start')
     }
   }
 
-  async function showList() {
-    setError('')
-    const controller = new AbortController()
-    activeSearch.current = controller
-    setBusy(true)
-    try {
-      const data = await loadReports(session, { signal: controller.signal })
-      if (!controller.signal.aborted) setResult(data)
-    } catch (err) {
-      if (!controller.signal.aborted) setError(err.message || 'Could not reach the Epic sandbox. Try again.')
-    } finally {
-      if (!controller.signal.aborted) setBusy(false)
-    }
+  function importReports(list) {
+    const merged = [...readImported().filter(r => !list.some(n => n.id === r.id)), ...list]
+    saveImported(merged)
+    setImported(merged.map(r => r.id))
+    setSelected(new Set())
   }
 
-  function reset() {
-    activeSearch.current?.abort()
-    exchange.current = null
-    setSession(null)
-    setResult(null)
-    setError('')
-    setPhase('start')
-    setBusy(false)
-    try { forgetSignIn(window.sessionStorage) } catch { /* Browser storage can be unavailable. */ }
+  function disconnect() {
+    try { forgetSignIn(window.sessionStorage) } catch { /* ignore */ }
+    setSession(null); setReports(null); setSelected(new Set()); setPhase('start')
   }
+
+  const toggle = id => setSelected(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
 
   return <div className="epic-screen">
-    {onClose && <button type="button" className="back" onClick={() => { if (phase !== 'connected') reset(); onClose() }}>{closeLabel}</button>}
-    <h1 className="page-title">Epic test reports</h1>
-    {phase === 'returning' && <p role="status">Finishing test-account sign-in…</p>}
-    {phase === 'start' && <section className="card">
-      <strong>Connect a test account</strong>
-      <p>Sign in to Epic’s sandbox MyChart to view your test reports. You choose when to see each label.</p>
-      <div className="actions">
-        {clientId ?
-          <button type="button" className="primary" disabled={busy} onClick={connect}>Connect Epic sandbox</button> :
-          <p className="muted">Epic sign-in is available once the team adds its sandbox client ID.</p>}
-      </div>
-    </section>}
-    {phase === 'connected' && <>
-      <section className="card soft">
-        <strong>Connected to Epic sandbox</strong>
-        <p>Waypoin+ can read the reports available to this test account.</p>
-        <p className="muted">Report labels start hidden. Your visit questions stay on this screen until you leave or disconnect.</p>
-      </section>
-      {!result && <button type="button" className="primary" disabled={busy} onClick={showList}>
-        {busy ? 'Loading reports…' : 'Show available reports'}
-      </button>}
-      {result && <>
-        <h2>Available reports</h2>
-        {result.partial && <p className="epic-feedback" role="status">This list may be incomplete. Epic returned only part of the search.</p>}
-        {result.reports.length === 0 && <p>{result.partial ? 'No reports could be displayed from these pages.' : 'No reports were returned for this account.'}</p>}
-        {result.reports.length > 0 && <p className="muted">Report status describes the document’s stage, such as preliminary or final. It does not tell you what was found or whether a clinician has reviewed it.</p>}
-        {result.reports.map((report, index) => <ReportCard key={report.id} report={report} index={index} source="Epic sandbox" />)}
-        {result.partial && <button type="button" className="ghost" disabled={busy} onClick={showList}>{busy ? 'Refreshing…' : 'Retry report search'}</button>}
-        <button type="button" className="link" onClick={() => {
-          activeSearch.current?.abort(); setBusy(false); setResult(null); setError('')
-        }}>Close list and clear visit questions</button>
-      </>}
-      <div><button type="button" className="ghost" onClick={reset}>Disconnect</button></div>
+    <h1 className="page-title">Epic results</h1>
+    {phase === 'redirecting' && <p className="muted">Opening Epic sign-in…</p>}
+    {phase === 'returning' && <p className="muted">Signing you in…</p>}
+    {phase === 'start' && (clientId
+      ? <button type="button" className="primary wide" disabled={busy} onClick={connect}>Sign in with Epic MyChart</button>
+      : <p className="muted">Epic sign-in appears once the team adds its client ID.</p>)}
+
+    {phase === 'connected' && !reports && !error && <p className="muted">Loading your results…</p>}
+    {phase === 'connected' && reports && <>
+      {reports.length === 0 && <p className="muted">No results found in Epic.</p>}
+      {reports.map(r => (
+        <label key={r.id} className={'card epic-pick' + (imported.includes(r.id) ? ' done' : '')}>
+          <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
+          <span>
+            <strong>{r.title}</strong>
+            <span className="muted">{r.category} · {readableDate(r.date)}{imported.includes(r.id) ? ' · Imported' : ''}</span>
+          </span>
+        </label>
+      ))}
+      {reports.length > 0 && <div className="actions">
+        <button type="button" className="primary" onClick={() => importReports(reports)}>Import all</button>
+        <button type="button" className="ghost" disabled={!selected.size}
+          onClick={() => importReports(reports.filter(r => selected.has(r.id)))}>
+          Import selected{selected.size ? ' (' + selected.size + ')' : ''}
+        </button>
+        <button type="button" className="ghost" onClick={disconnect}>Disconnect</button>
+      </div>}
     </>}
+
     {error && <p className="epic-feedback" role="alert">{error}</p>}
+    {onClose && <button type="button" className="primary wide epic-continue" onClick={onClose}>{closeLabel}</button>}
   </div>
 }

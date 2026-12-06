@@ -42,7 +42,7 @@ export default function CareTeam({ data, state, draft, setDraft, update, onPlan,
     (q.text + ' ' + q.answer).toLowerCase().includes(filter.trim().toLowerCase()))
   if (draft) return (
     <PlanForm key={draft.id} initial={draft} onCancel={() => setDraft(null)}
-      onSave={plan => { update({ type: 'save-plan', plan }); setFeedback('Plan saved to your practice chart.'); setDraft(null) }} />
+      onSave={plan => { update({ type: 'save-plan', plan }); setFeedback('Plan saved.'); setDraft(null) }} />
   )
   return (
     <div>
@@ -55,7 +55,7 @@ export default function CareTeam({ data, state, draft, setDraft, update, onPlan,
         </div>
         <p>{m.note}</p>
         <div className="actions">
-          <a className="light" href={`tel:${m.phone.replace(/[^\d+]/g, '')}`}>Open dialer · example number {m.phone}</a>
+          <a className="light" href={`tel:${m.phone.replace(/[^\d+]/g, '')}`}>Call {m.phone}</a>
           <button className="light" onClick={() => onPlan(null, m.name, '')}>Prepare a follow-up</button>
         </div>
       </section>

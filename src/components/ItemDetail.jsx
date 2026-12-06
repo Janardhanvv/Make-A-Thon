@@ -48,32 +48,26 @@ export default function ItemDetail({ item, explain, questions, update, onBack })
       <p className="muted">{item.source} · {item.date}</p>
       <h1 className="page-title">{item.title}</h1>
       <section className="card">
-        <p className="label">Example source document</p>
+        <p className="label">Source document</p>
         <pre className="original">{item.original}</pre>
       </section>
       {item.plain && (showPlain ? (
         <section className="card soft">
-          <p className="label">Plain-language example</p>
+          <p className="label">In plain language</p>
           <p>{item.plain}</p>
           <button className="link" onClick={() => setShowPlain(false)}>Hide explanation</button>
         </section>
       ) : (
-        <button className="ghost wide" onClick={() => setShowPlain(true)}>Show plain-language example</button>
+        <button className="ghost wide" onClick={() => setShowPlain(true)}>Show in plain language</button>
       ))}
-      {item.ask && (
-        <section className="card">
-          <p className="label">Questions you might ask your doctor</p>
-          <ul>{item.ask.map(q => <li key={q}>{q}</li>)}</ul>
-        </section>
-      )}
       <section className="card">
         <h2>My questions</h2>
         {own.map(q => <MyQuestion key={q.id} question={q} update={update} />)}
         <form className="handoff-form" onSubmit={add}>
           <label>Question for my next conversation
-            <textarea required maxLength={500} value={text} onChange={e => setText(e.target.value)} />
+            <textarea required maxLength={500} rows={3} value={text} onChange={e => setText(e.target.value)}
+              placeholder={item.ask ? item.ask.map(q => '• ' + q).join('\n') : 'What would you like to ask?'} />
           </label>
-          <p className="muted">Use fictional details. Questions stay in this browser.</p>
           <button className="ghost">Save question</button>
         </form>
         <p className="ok-text" role="status">{feedback}</p>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PracticeCallbacks from './PracticeCallbacks.jsx'
+import { readImported } from '../epic/EpicSandbox.jsx'
 import { itemMode, practiceItem } from '../demoState.js'
 import { colorFor, orderGroups, useTopicColors, useTopicOrder } from '../topicColors.js'
 
@@ -43,6 +44,18 @@ export default function Inbox({ data, state, update, onOpen, onPlan }) {
         </div>
       ))}
       {upcoming.map(row)}
+
+      {readImported().length > 0 && (
+        <details className="fold" open>
+          <summary>Epic results ({readImported().length})</summary>
+          {readImported().map(r => (
+            <div key={r.id} className="card compact-card">
+              <div className="row-between"><strong>{r.title}</strong><span className="muted">{(r.date || '').slice(0, 10)}</span></div>
+              <span className="muted">{r.category}</span>
+            </div>
+          ))}
+        </details>
+      )}
 
       {later.length > 0 && (
         <details className="fold">
@@ -89,7 +102,7 @@ function Item({ item, data, state, update, onOpen, onPlan }) {
           </button>
         )}
         {item.sampleResult && <button type="button" className="link small"
-          onClick={() => update({ type: 'sample-arrival', id: item.id })}>Simulate result arrival</button>}
+          onClick={() => update({ type: 'sample-arrival', id: item.id })}>Show result arriving</button>}
         </details>
         {callback}
       </div>

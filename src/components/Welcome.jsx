@@ -1,5 +1,5 @@
 // First screen: bring in your records from Epic, or enter your information yourself.
-export default function Welcome({ epicAvailable, onConnect, onPractice }) {
+export default function Welcome({ epicAvailable, onConnect, onManual, onReset }) {
   return (
     <div className="welcome">
       <div className="welcome-mark" aria-hidden="true">+</div>
@@ -11,11 +11,12 @@ export default function Welcome({ epicAvailable, onConnect, onPractice }) {
       </button>
       <p className="muted small-note">
         {epicAvailable
-          ? 'Read-only. Waypoin+ sees report names, dates and your care team, never what results say.'
-          : 'MyChart sign-in appears once the team adds its Epic sandbox client ID.'}
+          ? 'Read-only. We bring in your report list, contact details and doctors.'
+          : 'Epic sign-in appears once the team adds its client ID.'}
       </p>
 
-      <button className="ghost welcome-btn" onClick={onPractice}>Enter my information manually</button>
+      <button className="ghost welcome-btn" onClick={onManual}>Enter my information manually</button>
+      <button className="link reset-link" onClick={onReset}>Reset demo</button>
     </div>
   )
 }

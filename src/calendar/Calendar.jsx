@@ -80,7 +80,7 @@ export default function Calendar({ data, state }) {
           {undated.map(entry => <Entry key={entry.id} entry={entry} when={entry.when} />)}
         </>
       )}
-      <p className="muted">From your practice chart. Confirm dates with your care team.</p>
+      <p className="muted">Confirm dates with your care team.</p>
     </div>
   )
 }

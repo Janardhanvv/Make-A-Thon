@@ -38,7 +38,7 @@ function RequestStatus({ entry, coordinator, id, update }) {
     <>
       <p role="status"><strong>{status[entry.stage]}</strong></p>
       {entry.stage === 'requested' ? (
-        <p className="muted">The practice queue has received this request. A caller and time have yet to be assigned.</p>
+        <p className="muted">Your care team received this request. They'll tell you who will call and when.</p>
       ) : (
         <p className="muted">Assigned to {callbackOwners[entry.owner]} · {callbackWindows[entry.windowId]}</p>
       )}
@@ -61,7 +61,7 @@ export default function PracticeCallbacks({ data, callbacks = {}, update, itemId
     return (
       <section aria-label="Practice callback">
         {entry ? <RequestStatus entry={entry} id={itemId} coordinator={false} update={update} /> :
-          <button className="ghost" onClick={() => request(itemId)}>Request a practice callback</button>}
+          <button className="ghost" onClick={() => request(itemId)}>Request a callback</button>}
       </section>
     )
   }
@@ -71,8 +71,7 @@ export default function PracticeCallbacks({ data, callbacks = {}, update, itemId
   const requests = items.filter(item => callbacks[item.id])
   return (
     <section aria-label="Practice callback queue">
-      <h2>{coordinator ? 'Coordinator view · Practice queue' : 'My practice callbacks'}</h2>
-      <p className="muted">This simulation stays on this device. It sends no messages to your care team.</p>
+      <h2>{coordinator ? 'Coordinator view' : 'My callbacks'}</h2>
       <button className="link" onClick={() => setCoordinator(!coordinator)}>
         {coordinator ? 'Return to patient view' : 'Try coordinator view'}
       </button>
@@ -83,10 +82,10 @@ export default function PracticeCallbacks({ data, callbacks = {}, update, itemId
               {pending.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select>
           </label>
-          <button className="primary" type="submit">Request a practice callback</button>
+          <button className="primary" type="submit">Request a callback</button>
         </form>
       )}
-      {requests.length === 0 && <p className="muted">The practice queue is empty.</p>}
+      {requests.length === 0 && <p className="muted">No callback requests yet.</p>}
       {requests.map(item => (
         <article className="card" key={item.id}>
           <strong>{item.title}</strong><p className="muted">{item.source} · {item.date}</p>
