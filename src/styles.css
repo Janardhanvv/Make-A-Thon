@@ -287,3 +287,6 @@ h2 { color: var(--muted); }
 .onboarding .ob-topic { margin-bottom: 0; }
 .onboarding h1 { margin-bottom: 4px; }
 .manual .back { align-self: flex-start; }
+
+/* A card that holds a callback: only the outer card gets the topic stripe */
+.topic .callback-report-link { box-shadow: none; padding-left: 0; }
