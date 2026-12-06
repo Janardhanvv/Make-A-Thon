@@ -1,10 +1,11 @@
 import { useState } from 'react'
 
-// Manual path: the same details Epic would supply, typed in by the patient.
-export default function ManualEntry({ data, onSave, onBack, onReset }) {
+// Manual path: the same details Epic would supply, typed in by the patient,
+// including their own names for each condition and the doctor for it.
+export default function ManualEntry({ data, onSave, onBack }) {
   const [form, setForm] = useState({
     name: '', phone: '', email: '', primary: '',
-    doctors: Object.fromEntries(data.groups.map(g => [g.id, { name: '', role: g.careTeam[0].role }])),
+    doctors: Object.fromEntries(data.groups.map(g => [g.id, { label: '', name: '', role: '' }])),
   })
   const field = (k, v) => setForm(f => ({ ...f, [k]: v }))
   const doctor = (gid, k, v) => setForm(f => ({ ...f, doctors: { ...f.doctors, [gid]: { ...f.doctors[gid], [k]: v } } }))
@@ -29,20 +30,21 @@ export default function ManualEntry({ data, onSave, onBack, onReset }) {
 
       <h2>Your doctors</h2>
       <section className="card form-card">
-        <label>Primary care (your first contact)<input value={form.primary} onChange={e => field('primary', e.target.value)} /></label>
-        {data.groups.map(g => (
-          <div key={g.id} className="doctor-row">
-            <span className="label">{g.label}</span>
-            <div className="two-col">
-              <input aria-label={g.label + ' doctor'} placeholder="Doctor" value={form.doctors[g.id].name} onChange={e => doctor(g.id, 'name', e.target.value)} />
-              <input aria-label={g.label + ' specialty'} placeholder="Specialty" value={form.doctors[g.id].role} onChange={e => doctor(g.id, 'role', e.target.value)} />
-            </div>
-          </div>
-        ))}
+        <label>Primary care doctor (your first contact)<input value={form.primary} onChange={e => field('primary', e.target.value)} /></label>
       </section>
+      {data.groups.map((g, i) => (
+        <section key={g.id} className="card form-card">
+          <label>Condition {i + 1}
+            <input placeholder="e.g. Kidney care" value={form.doctors[g.id].label} onChange={e => doctor(g.id, 'label', e.target.value)} />
+          </label>
+          <div className="two-col">
+            <label>Doctor<input value={form.doctors[g.id].name} onChange={e => doctor(g.id, 'name', e.target.value)} /></label>
+            <label>Specialty<input value={form.doctors[g.id].role} onChange={e => doctor(g.id, 'role', e.target.value)} /></label>
+          </div>
+        </section>
+      ))}
 
       <button className="primary wide">Continue to setup</button>
-      <button type="button" className="link reset-link" onClick={onReset}>Reset demo</button>
     </form>
   )
 }

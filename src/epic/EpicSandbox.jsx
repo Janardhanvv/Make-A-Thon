@@ -9,7 +9,7 @@ function readableDate(value) {
   if (!match) return value
   const date = new Date(match[1] + 'T12:00:00Z')
   if (Number.isNaN(date.valueOf())) return value
-  return date.toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 }
 
 function scrubCallback() {
@@ -47,6 +47,7 @@ export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStar
   const [session, setSession] = useState(null)
   const [reports, setReports] = useState(null)
   const [selected, setSelected] = useState(() => new Set())
+  const [shown, setShown] = useState(() => new Set())
   const [imported, setImported] = useState(() => readImported().map(r => r.id))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -90,6 +91,7 @@ export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStar
     saveImported(merged)
     setImported(merged.map(r => r.id))
     setSelected(new Set())
+    onClose?.()  // importing moves straight on to the next step
   }
 
   function disconnect() {
@@ -97,6 +99,7 @@ export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStar
     setSession(null); setReports(null); setSelected(new Set()); setPhase('start')
   }
 
+  const reveal = id => setShown(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
   const toggle = id => setSelected(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
 
   return <div className="epic-screen">
@@ -110,26 +113,30 @@ export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStar
     {phase === 'connected' && !reports && !error && <p className="muted">Loading your results…</p>}
     {phase === 'connected' && reports && <>
       {reports.length === 0 && <p className="muted">No results found in Epic.</p>}
-      {reports.map(r => (
-        <label key={r.id} className={'card epic-pick' + (imported.includes(r.id) ? ' done' : '')}>
-          <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
-          <span>
-            <strong>{r.title}</strong>
-            <span className="muted">{r.category} · {readableDate(r.date)}{imported.includes(r.id) ? ' · Imported' : ''}</span>
+      {reports.length > 0 && <p className="muted">Names stay hidden until you choose to see them.</p>}
+      {reports.map((r, i) => (
+        <div key={r.id} className={'card epic-pick' + (imported.includes(r.id) ? ' done' : '')}>
+          <input type="checkbox" aria-label={'Select report ' + (i + 1)} checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
+          <span className="epic-pick-text">
+            <strong>{shown.has(r.id) ? r.title : 'Report ' + (i + 1)}</strong>
+            <span className="muted">{r.category.split(',')[0]} · {readableDate(r.date)}{imported.includes(r.id) ? ' · Imported' : ''}</span>
           </span>
-        </label>
+          <button type="button" className="link small" onClick={() => reveal(r.id)}>{shown.has(r.id) ? 'Hide' : 'Show name'}</button>
+        </div>
       ))}
-      {reports.length > 0 && <div className="actions">
-        <button type="button" className="primary" onClick={() => importReports(reports)}>Import all</button>
-        <button type="button" className="ghost" disabled={!selected.size}
+      {reports.length > 0 && <div className="epic-actions">
+        <button type="button" className="primary wide" onClick={() => importReports(reports)}>Import all</button>
+        <button type="button" className="ghost wide" disabled={!selected.size}
           onClick={() => importReports(reports.filter(r => selected.has(r.id)))}>
           Import selected{selected.size ? ' (' + selected.size + ')' : ''}
         </button>
-        <button type="button" className="ghost" onClick={disconnect}>Disconnect</button>
       </div>}
     </>}
 
     {error && <p className="epic-feedback" role="alert">{error}</p>}
-    {onClose && <button type="button" className="primary wide epic-continue" onClick={onClose}>{closeLabel}</button>}
+    <div className="epic-footer">
+      {phase === 'connected' && <button type="button" className="link" onClick={disconnect}>Disconnect</button>}
+      {onClose && <button type="button" className="link" onClick={onClose}>{phase === 'connected' && reports?.length ? 'Skip for now' : closeLabel}</button>}
+    </div>
   </div>
 }

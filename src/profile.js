@@ -32,7 +32,14 @@ export function withProfile(data, profile) {
     profileSource: profile.source,
     patient: { ...data.patient, name: profile.name || data.patient.name, phone: profile.phone || '', email: profile.email || '' },
     careManager: { ...data.careManager, name: profile.primary || data.careManager.name },
-    groups: data.groups.map(g => ({ ...g, careTeam: [profile.doctors?.[g.id]?.name ? profile.doctors[g.id] : g.careTeam[0]] })),
+    groups: data.groups.map(g => {
+      const mine = profile.doctors?.[g.id] || {}
+      return {
+        ...g,
+        label: mine.label?.trim() || g.label,
+        careTeam: [{ name: mine.name?.trim() || g.careTeam[0].name, role: mine.role?.trim() || g.careTeam[0].role }],
+      }
+    }),
   }
 }
 

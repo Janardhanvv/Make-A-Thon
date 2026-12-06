@@ -270,3 +270,20 @@ h2 { color: var(--muted); }
 .sortable-item, .sortable-item.dragging { transition: none; transform: none; }
 .sortable-item.dragging { opacity: .9; }
 .handoff-form textarea::placeholder { color: var(--muted); opacity: .7; }
+
+/* Layout fixes: nothing wider than the phone */
+.screen { overflow-x: hidden; }
+.phone input, .phone select, .phone textarea { min-width: 0; max-width: 100%; }
+.form-card input { width: 100%; }
+.two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.manual h2 { margin: 10px 0 0; }
+.manual .card { margin-bottom: 0; }
+.doc-line { padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.doc-line:first-of-type { border-top: 0; }
+.welcome { align-items: stretch; }
+.loading-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.loading-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: load 1.5s linear forwards; }
+@keyframes load { to { width: 100%; } }
+.onboarding .ob-topic { margin-bottom: 0; }
+.onboarding h1 { margin-bottom: 4px; }
+.manual .back { align-self: flex-start; }

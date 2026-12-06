@@ -22,3 +22,7 @@
 .epic-continue { margin-top: 20px; }
 .epic-screen .epic-pick { flex-direction: row; align-items: center; }
 .epic-screen .epic-pick input { margin: 0; flex: none; }
+.epic-screen .epic-pick { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+.epic-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.epic-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.epic-footer { display: flex; justify-content: space-between; margin-top: 16px; }

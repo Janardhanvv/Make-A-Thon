@@ -67,13 +67,17 @@ export default function Onboarding({ data, settings, onFinish, onCancel, onReset
       ),
     },
     {
-      title: 'Who to contact, and how we reach you',
+      title: 'Your care team',
       body: (
         <>
           <div className="ob-topic">
-            <span className="label">Your first contact</span>
-            <strong>{data.careManager.name}</strong>
-            <span className="muted">Primary care. Start here with any question.</span>
+            <span className="label">Your doctors · {sourceLabel(data.profileSource)}</span>
+            <div className="row-between doc-line"><strong>{data.careManager.name}</strong><span className="muted">Primary care · first contact</span></div>
+            {groups.map(g => (
+              <div key={g.id} className="row-between doc-line">
+                <span>{dot(g)}{g.careTeam[0].name}</span><span className="muted">{g.label}</span>
+              </div>
+            ))}
           </div>
           <div className="ob-topic">
             <span className="label">Notify me by (choose any)</span>
@@ -110,7 +114,7 @@ export default function Onboarding({ data, settings, onFinish, onCancel, onReset
         </button>
       </div>
       {onCancel && <button className="link" onClick={onCancel}>Cancel, keep my current choices</button>}
-      {onReset && !onCancel && <button className="link reset-link" onClick={onReset}>Reset demo</button>}
+      {onReset && !onCancel && step === 0 && <button className="link reset-link" onClick={onReset}>Reset demo</button>}
     </div>
   )
 }
