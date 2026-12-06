@@ -50,10 +50,10 @@ export default function App() {
     try { return window.sessionStorage.getItem('waypoint-epic-from') === 'welcome' } catch { return false }
   })
   const [welcomed, setWelcomed] = useState(() => {
-    try { return window.localStorage.getItem('waypoint-welcomed') === 'yes' } catch { return false }
+    try { return window.sessionStorage.getItem('waypoint-welcomed') === 'yes' } catch { return false }
   })
   function markWelcomed() {
-    try { window.localStorage.setItem('waypoint-welcomed', 'yes') } catch { /* this tab only */ }
+    try { window.sessionStorage.setItem('waypoint-welcomed', 'yes') } catch { /* this tab only */ }
     setWelcomed(true)
   }
   function connectFromWelcome() {
@@ -67,6 +67,10 @@ export default function App() {
   }
   function epicConnected() {
     if (!profile || profile.source !== 'manual') { const p = epicProfile(baseData); saveProfile(p); setProfile(p) }
+  }
+  function backToLogin() {
+    try { window.sessionStorage.removeItem('waypoint-welcomed'); window.sessionStorage.removeItem('waypoint-epic-from') } catch { /* ignore */ }
+    setEpicOpen(false); setFromWelcome(false); setWelcomed(false)
   }
   function leaveEpic() {
     setEpicOpen(false)
@@ -156,7 +160,7 @@ export default function App() {
     setPrefs(preferences())
     try { window.localStorage.removeItem('waypoint-onboarded') } catch { /* ignore */ }
     setOnboarded(false)
-    try { window.localStorage.removeItem('waypoint-welcomed') } catch { /* ignore */ }
+    try { window.sessionStorage.removeItem('waypoint-welcomed') } catch { /* ignore */ }
     setWelcomed(false)
     resetTopicColors()
     resetTopicOrder()
@@ -175,7 +179,7 @@ export default function App() {
           <span className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span>
         </header>
         <main ref={screen} className="screen">
-          {manual ? <ManualEntry data={view} onSave={saveManual} onBack={() => setManual(false)} /> : !welcomed && !epicOpen ? <Welcome epicAvailable={Boolean(import.meta.env.VITE_EPIC_CLIENT_ID)} onConnect={connectFromWelcome} onManual={() => setManual(true)} /> : (!onboarded || redoing) && !epicOpen ? <Onboarding data={view} settings={state.settings} onFinish={finishOnboarding} onCancel={redoing ? () => setRedoing(false) : null} onReset={resetDemo} /> : epicOpen ? <EpicSandbox autoStart={fromWelcome && !isEpicCallback(window.location.search)} onConnected={epicConnected} closeLabel={fromWelcome ? (onboarded ? 'Continue' : 'Continue to setup') : 'Back to Settings'} onClose={leaveEpic} /> : (
+          {manual ? <ManualEntry data={view} onSave={saveManual} onBack={() => setManual(false)} /> : !welcomed && !epicOpen ? <Welcome epicAvailable={Boolean(import.meta.env.VITE_EPIC_CLIENT_ID)} onConnect={connectFromWelcome} onManual={() => setManual(true)} /> : (!onboarded || redoing) && !epicOpen ? <Onboarding data={view} settings={state.settings} onFinish={finishOnboarding} onCancel={redoing ? () => setRedoing(false) : null} onReset={resetDemo} /> : epicOpen ? <EpicSandbox autoStart={fromWelcome && !isEpicCallback(window.location.search)} onConnected={epicConnected} onDisconnect={backToLogin} closeLabel={fromWelcome ? (onboarded ? 'Continue' : 'Continue to setup') : 'Back to Settings'} onClose={leaveEpic} /> : (
             <>
               {warning && <p role="status" className="muted">{warning}</p>}
               {selected ? (

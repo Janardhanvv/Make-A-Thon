@@ -41,7 +41,7 @@ export function clearImported() {
 }
 
 // Epic results: sign in, see the report list, import all or some, continue.
-export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStart = false, onConnected }) {
+export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStart = false, onConnected, onDisconnect }) {
   const returning = isEpicCallback(window.location.search)
   const [phase, setPhase] = useState(returning ? 'returning' : autoStart ? 'redirecting' : 'start')
   const [session, setSession] = useState(null)
@@ -97,6 +97,7 @@ export default function EpicSandbox({ onClose, closeLabel = 'Continue', autoStar
   function disconnect() {
     try { forgetSignIn(window.sessionStorage) } catch { /* ignore */ }
     setSession(null); setReports(null); setSelected(new Set()); setPhase('start')
+    onDisconnect?.()  // back to the login page with both choices
   }
 
   const reveal = id => setShown(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
