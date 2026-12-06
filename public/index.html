@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Health, Simply</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>My Health, Simply</h1>
+    <p>Demo with made-up data. Not connected to a real MyChart account.</p>
+  </header>
+  <main>
+    <section aria-labelledby="inbox-title">
+      <h2 id="inbox-title">What's new</h2>
+      <p>See what each notice is about. Results are not shown here.</p>
+      <ul id="inbox"></ul>
+    </section>
+    <section aria-labelledby="info-title">
+      <h2 id="info-title">Information center</h2>
+      <form id="search" role="search">
+        <label for="term">Search a condition or word from your chart</label>
+        <div class="row">
+          <input id="term" type="search" maxlength="100" required placeholder="e.g. cholesterol">
+          <button>Search</button>
+        </div>
+      </form>
+      <p id="status" role="status"></p>
+      <ul id="results"></ul>
+      <p class="note">Information from MedlinePlus, National Library of Medicine. It is not medical advice. Ask your care team about your own health.</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
