@@ -17,8 +17,8 @@ test('reads dated wording and does not guess the rest', () => {
 
 test('lists upcoming tests and calls from the chart', () => {
   const { dated, undated } = calendarEntries(data, empty, today)
-  assert.deepEqual(dated.map(e => e.date.getDate()), [8, 12])
-  assert.equal(undated.length, 1)
+  assert.deepEqual(dated.map(e => e.date.getDate()), [8, 10, 12])
+  assert.equal(undated.length, 0)
   assert.doesNotMatch(JSON.stringify({ dated, undated }), /carcinoma|nodule is unchanged/)
 })
 
