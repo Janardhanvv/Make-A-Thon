@@ -1,3 +1,4 @@
+import SpeakerDemo from '../demo/SpeakerDemo.jsx'
 import { useState } from 'react'
 import { PAGES } from '../preferences.js'
 import Icon from './Icon.jsx'
@@ -118,6 +119,8 @@ export default function Settings({ data, settings, update, prefs, setPrefs, onRe
         </> : <button className="link" onClick={() => setResetting(true)}>Reset demo</button>}
       </section>
       </details>
+
+      <SpeakerDemo />
     </div>
   )
 }
